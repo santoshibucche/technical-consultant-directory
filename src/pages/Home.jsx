@@ -1,0 +1,471 @@
+import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import {
+  Search, ArrowRight, Code2, Cloud, Database, Palette,
+  ShieldCheck, Smartphone, Globe, Cpu, ArrowUpRight,
+  MapPin, Star, BadgeCheck
+} from "lucide-react";
+
+import Header from "../components/Header";
+import Footer from "../components/Footer";
+
+const categories = [
+  { name: "Web Development", icon: <Code2 size={25} />, count: "Web technologies" },
+  { name: "Cloud Computing", icon: <Cloud size={25} />, count: "AWS, Azure & more" },
+  { name: "Database Management", icon: <Database size={25} />, count: "SQL & NoSQL" },
+  { name: "UI / UX Design", icon: <Palette size={25} />, count: "Design solutions" },
+  { name: "Cybersecurity", icon: <ShieldCheck size={25} />, count: "Security solutions" },
+  { name: "Mobile Development", icon: <Smartphone size={25} />, count: "Android & iOS" },
+  { name: "IT Consulting", icon: <Globe size={25} />, count: "Technology strategy" },
+  { name: "AI & Automation", icon: <Cpu size={25} />, count: "AI-powered solutions" }
+];
+
+// Sample data for homepage preview
+const newConsultants = [
+  {
+    id: 1,
+    name: "Alex Morgan",
+    role: "Full Stack Developer",
+    skills: ["React", "Node.js", "MongoDB"],
+    location: "New York, USA",
+    image: "https://i.pravatar.cc/150?img=12"
+  },
+  {
+    id: 2,
+    name: "Sarah Wilson",
+    role: "Cloud Consultant",
+    skills: ["AWS", "Azure", "DevOps"],
+    location: "London, UK",
+    image: "https://i.pravatar.cc/150?img=47"
+  },
+  {
+    id: 3,
+    name: "David Chen",
+    role: "Java Developer",
+    skills: ["Java", "Spring Boot", "MySQL"],
+    location: "Toronto, Canada",
+    image: "https://i.pravatar.cc/150?img=13"
+  },
+  {
+    id: 4,
+    name: "Emily Davis",
+    role: "UI/UX Designer",
+    skills: ["Figma", "UI Design", "Prototyping"],
+    location: "Sydney, Australia",
+    image: "https://i.pravatar.cc/150?img=44"
+  }
+];
+
+const featuredConsultants = [
+  {
+    id: 5,
+    name: "Michael Scott",
+    role: "Senior Software Architect",
+    skills: ["Architecture", "Java", "Microservices"],
+    location: "Chicago, USA",
+    image: "https://i.pravatar.cc/150?img=11"
+  },
+  {
+    id: 6,
+    name: "Sophia Martinez",
+    role: "Cybersecurity Expert",
+    skills: ["Security", "Networking", "Cloud"],
+    location: "Madrid, Spain",
+    image: "https://i.pravatar.cc/150?img=45"
+  },
+  {
+    id: 7,
+    name: "James Anderson",
+    role: "AI Consultant",
+    skills: ["Python", "Machine Learning", "AI"],
+    location: "Berlin, Germany",
+    image: "https://i.pravatar.cc/150?img=14"
+  },
+  {
+    id: 8,
+    name: "Olivia Taylor",
+    role: "Database Consultant",
+    skills: ["SQL", "PostgreSQL", "Database"],
+    location: "Dubai, UAE",
+    image: "https://i.pravatar.cc/150?img=48"
+  }
+];
+
+function ConsultantCard({ consultant, featured = false }) {
+  return (
+    <article className="consultant-card">
+
+      {featured && (
+        <span className="featured-badge">
+          <Star size={13} fill="currentColor" /> Featured
+        </span>
+      )}
+
+      <div className="consultant-card-top">
+        <img
+          src={consultant.image}
+          alt={`Profile of ${consultant.name}`}
+          className="consultant-image"
+        />
+
+        <div className="consultant-info">
+          <h3>{consultant.name}</h3>
+          <p>{consultant.role}</p>
+        </div>
+
+        <BadgeCheck className="verified-icon" size={20} />
+      </div>
+
+      <div className="consultant-location">
+        <MapPin size={15} />
+        {consultant.location}
+      </div>
+
+      <div className="consultant-skills">
+        {consultant.skills.map((skill, index) => (
+          <span key={index}>{skill}</span>
+        ))}
+      </div>
+
+      <Link
+        to={`/consultant/${consultant.id}`}
+        className="profile-btn"
+      >
+        View Profile <ArrowRight size={16} />
+      </Link>
+
+    </article>
+  );
+}
+
+function Home() {
+  const [search, setSearch] = useState("");
+  const navigate = useNavigate();
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    navigate(`/consultants?search=${encodeURIComponent(search.trim())}`);
+  };
+
+  return (
+    <>
+      <Header />
+
+      <main>
+
+        {/* HERO SECTION */}
+        <section className="hero-section">
+          <div className="hero-container">
+
+            <div className="hero-content">
+              <div className="hero-tag">
+                <Code2 size={16} />
+                Technical Consultants Directory
+              </div>
+
+              <h1>
+                Find the Right
+                <span> Technical Experts </span>
+                for Your Business
+              </h1>
+
+              <p>
+                Connect with experienced technical consultants for
+                technology planning, software development, cloud solutions,
+                and expert technical guidance.
+              </p>
+
+              <form className="hero-search" onSubmit={handleSearch}>
+                <Search size={21} />
+
+                <input
+                  type="text"
+                  placeholder="Search by skills, e.g. Java, Python, WordPress..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+
+                <button type="submit">Search</button>
+              </form>
+
+              <div className="hero-actions">
+                <Link to="/consultants" className="hero-primary-btn">
+                  Find a Consultant <ArrowRight size={18} />
+                </Link>
+
+                <Link to="/contact" className="hero-secondary-btn">
+                  Get in Touch
+                </Link>
+              </div>
+
+              <div className="hero-note">
+                <span>✓</span>
+                Discover experts across multiple technology fields
+              </div>
+            </div>
+
+            <div className="hero-visual">
+              <div className="visual-card">
+                <div className="visual-icon">
+                  <Code2 size={30} />
+                </div>
+
+                <h3>Technology Expertise</h3>
+                <p>
+                  Find professionals with the skills your business needs.
+                </p>
+
+                <div className="skill-tags">
+                  <span>Java</span>
+                  <span>Python</span>
+                  <span>AWS</span>
+                  <span>WordPress</span>
+                  <span>React</span>
+                  <span>Cloud</span>
+                </div>
+
+                <div className="visual-bottom">
+                  <div className="visual-avatar">T</div>
+                  <div>
+                    <h4>Expert Network</h4>
+                    <p>Connect. Collaborate. Grow.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="floating-badge">
+                <span>✦</span> Find your expertise
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        {/* CONSULTANT CATEGORIES */}
+        <section className="categories-section">
+          <div className="section-container">
+
+            <div className="section-heading">
+              <span className="section-tag">EXPLORE EXPERTISE</span>
+
+              <h2>
+                Browse Consultants by <span>Category</span>
+              </h2>
+
+              <p>
+                Find experienced professionals across different technology
+                domains to support your business requirements.
+              </p>
+            </div>
+
+            <div className="categories-grid">
+              {categories.map((category, index) => (
+                <Link
+                  to={`/consultants?category=${encodeURIComponent(category.name)}`}
+                  className="category-card"
+                  key={index}
+                >
+                  <div className="category-icon">{category.icon}</div>
+                  <h3>{category.name}</h3>
+                  <p>{category.count}</p>
+                  <ArrowUpRight className="category-arrow" size={20} />
+                </Link>
+              ))}
+            </div>
+
+            <div className="categories-bottom">
+              <Link to="/consultants" className="view-all-btn">
+                Explore All Consultants <ArrowRight size={17} />
+              </Link>
+            </div>
+
+          </div>
+        </section>
+
+        {/* NEW CONSULTANTS */}
+        <section className="showcase-section">
+          <div className="section-container">
+
+            <div className="showcase-heading">
+              <div>
+                <span className="section-tag">RECENTLY JOINED</span>
+                <h2>New <span>Consultants</span></h2>
+                <p>Meet professionals who have recently joined our directory.</p>
+              </div>
+
+              <Link to="/consultants" className="showcase-view-all">
+                View All <ArrowRight size={16} />
+              </Link>
+            </div>
+
+            <div className="consultants-grid">
+              {newConsultants.map((consultant) => (
+                <ConsultantCard
+                  key={consultant.id}
+                  consultant={consultant}
+                />
+              ))}
+            </div>
+
+          </div>
+        </section>
+
+        {/* FEATURED CONSULTANTS */}
+        <section className="showcase-section featured-section">
+          <div className="section-container">
+
+            <div className="showcase-heading">
+              <div>
+                <span className="section-tag">TOP PROFESSIONALS</span>
+                <h2>Featured <span>Consultants</span></h2>
+                <p>Explore selected professionals and their technical expertise.</p>
+              </div>
+
+              <Link to="/consultants" className="showcase-view-all">
+                View All <ArrowRight size={16} />
+              </Link>
+            </div>
+
+            <div className="consultants-grid">
+              {featuredConsultants.map((consultant) => (
+                <ConsultantCard
+                  key={consultant.id}
+                  consultant={consultant}
+                  featured
+                />
+              ))}
+            </div>
+
+          </div>
+        </section>
+        {/* ABOUT PLATFORM SECTION */}
+
+<section className="about-section">
+  <div className="section-container about-container">
+
+    <div className="about-content">
+      <span className="section-tag">ABOUT OUR PLATFORM</span>
+
+      <h2>
+        Connecting Businesses with
+        <span> Technical Expertise</span>
+      </h2>
+
+      <p>
+        Our directory helps businesses discover experienced technical
+        consultants who can guide technology decisions, solve complex
+        challenges and support digital transformation.
+      </p>
+
+      <div className="about-points">
+        <div>
+          <span>✓</span>
+          Discover professionals across technology domains.
+        </div>
+
+        <div>
+          <span>✓</span>
+          Explore consultant expertise and professional profiles.
+        </div>
+
+        <div>
+          <span>✓</span>
+          Connect with experts for your business requirements.
+        </div>
+      </div>
+
+      <Link to="/consultants" className="about-btn">
+        Explore Consultants <ArrowRight size={17} />
+      </Link>
+    </div>
+
+    <div className="about-visual">
+      <div className="about-main-card">
+        <Code2 size={45} />
+        <h3>Technology Meets Expertise</h3>
+        <p>
+          Find the right technical knowledge to move your business forward.
+        </p>
+      </div>
+
+      <div className="about-small-card">
+        <Cloud size={25} />
+        <span>Cloud Solutions</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+{/* REGISTRATION CTA SECTION */}
+
+<section className="registration-section">
+  <div className="section-container">
+
+    <div className="registration-heading">
+      <span className="section-tag">GET STARTED</span>
+
+      <h2>
+        Be Part of Our
+        <span> Expert Network</span>
+      </h2>
+
+      <p>
+        Whether you are looking for technical expertise or want to
+        showcase your professional skills, we have a place for you.
+      </p>
+    </div>
+
+    <div className="registration-grid">
+
+      <div className="registration-card consultant-cta">
+        <div className="registration-icon">
+          <Code2 size={30} />
+        </div>
+
+        <h3>Are You a Technical Consultant?</h3>
+
+        <p>
+          Showcase your technical expertise, highlight your experience
+          and connect with businesses looking for professional guidance.
+        </p>
+
+        <Link to="/contact" className="registration-btn">
+          Join as a Consultant <ArrowRight size={17} />
+        </Link>
+      </div>
+
+      <div className="registration-card client-cta">
+        <div className="registration-icon">
+          <Globe size={30} />
+        </div>
+
+        <h3>Looking for Technical Experts?</h3>
+
+        <p>
+          Find skilled professionals who can help with your technology
+          planning, development and consulting requirements.
+        </p>
+
+        <Link to="/consultants" className="registration-btn">
+          Post a Project <ArrowRight size={17} />
+        </Link>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+
+
+
+      </main>
+
+        <Footer />
+    </>
+  );
+}
+
+export default Home;
