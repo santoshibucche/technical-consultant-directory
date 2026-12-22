@@ -1,9 +1,21 @@
+
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import {
-  Search, ArrowRight, Code2, Cloud, Database, Palette,
-  ShieldCheck, Smartphone, Globe, Cpu, ArrowUpRight,
-  MapPin, Star, BadgeCheck
+  Search,
+  ArrowRight,
+  Code2,
+  Cloud,
+  Database,
+  Palette,
+  ShieldCheck,
+  Smartphone,
+  Globe,
+  Cpu,
+  ArrowUpRight,
+  MapPin,
+  Star,
+  BadgeCheck
 } from "lucide-react";
 
 import Header from "../components/Header";
@@ -20,7 +32,6 @@ const categories = [
   { name: "AI & Automation", icon: <Cpu size={25} />, count: "AI-powered solutions" }
 ];
 
-// Sample data for homepage preview
 const newConsultants = [
   {
     id: 1,
@@ -94,7 +105,6 @@ const featuredConsultants = [
 function ConsultantCard({ consultant, featured = false }) {
   return (
     <article className="consultant-card">
-
       {featured && (
         <span className="featured-badge">
           <Star size={13} fill="currentColor" /> Featured
@@ -133,18 +143,22 @@ function ConsultantCard({ consultant, featured = false }) {
       >
         View Profile <ArrowRight size={16} />
       </Link>
-
     </article>
   );
 }
 
 function Home() {
   const [search, setSearch] = useState("");
+  const [location, setLocation] = useState("");
+
   const navigate = useNavigate();
 
   const handleSearch = (e) => {
     e.preventDefault();
-    navigate(`/consultants?search=${encodeURIComponent(search.trim())}`);
+
+    navigate(
+      `/consultants?search=${encodeURIComponent(search.trim())}&location=${encodeURIComponent(location.trim())}`
+    );
   };
 
   return (
@@ -152,7 +166,6 @@ function Home() {
       <Header />
 
       <main>
-
         {/* HERO SECTION */}
         <section className="hero-section">
           <div className="hero-container">
@@ -175,17 +188,35 @@ function Home() {
                 and expert technical guidance.
               </p>
 
+              {/* UPDATED SEARCH SECTION */}
               <form className="hero-search" onSubmit={handleSearch}>
-                <Search size={21} />
+                <div className="search-field">
+                  <Search size={21} />
 
-                <input
-                  type="text"
-                  placeholder="Search by skills, e.g. Java, Python, WordPress..."
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
+                  <input
+                    type="text"
+                    placeholder="Search skills, e.g. Java, Python, React..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                </div>
 
-                <button type="submit">Search</button>
+                <div className="search-divider"></div>
+
+                <div className="search-field location-field">
+                  <MapPin size={20} />
+
+                  <input
+                    type="text"
+                    placeholder="Enter location"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                  />
+                </div>
+
+                <button type="submit" className="search-button">
+                  Search Consultants
+                </button>
               </form>
 
               <div className="hero-actions">
@@ -290,7 +321,9 @@ function Home() {
               <div>
                 <span className="section-tag">RECENTLY JOINED</span>
                 <h2>New <span>Consultants</span></h2>
-                <p>Meet professionals who have recently joined our directory.</p>
+                <p>
+                  Meet professionals who have recently joined our directory.
+                </p>
               </div>
 
               <Link to="/consultants" className="showcase-view-all">
@@ -318,7 +351,9 @@ function Home() {
               <div>
                 <span className="section-tag">TOP PROFESSIONALS</span>
                 <h2>Featured <span>Consultants</span></h2>
-                <p>Explore selected professionals and their technical expertise.</p>
+                <p>
+                  Explore selected professionals and their technical expertise.
+                </p>
               </div>
 
               <Link to="/consultants" className="showcase-view-all">
@@ -338,132 +373,126 @@ function Home() {
 
           </div>
         </section>
+
         {/* ABOUT PLATFORM SECTION */}
+        <section className="about-section">
+          <div className="section-container about-container">
 
-<section className="about-section">
-  <div className="section-container about-container">
+            <div className="about-content">
+              <span className="section-tag">ABOUT OUR PLATFORM</span>
 
-    <div className="about-content">
-      <span className="section-tag">ABOUT OUR PLATFORM</span>
+              <h2>
+                Connecting Businesses with
+                <span> Technical Expertise</span>
+              </h2>
 
-      <h2>
-        Connecting Businesses with
-        <span> Technical Expertise</span>
-      </h2>
+              <p>
+                Our directory helps businesses discover experienced technical
+                consultants who can guide technology decisions, solve complex
+                challenges and support digital transformation.
+              </p>
 
-      <p>
-        Our directory helps businesses discover experienced technical
-        consultants who can guide technology decisions, solve complex
-        challenges and support digital transformation.
-      </p>
+              <div className="about-points">
+                <div>
+                  <span>✓</span>
+                  Discover professionals across technology domains.
+                </div>
 
-      <div className="about-points">
-        <div>
-          <span>✓</span>
-          Discover professionals across technology domains.
-        </div>
+                <div>
+                  <span>✓</span>
+                  Explore consultant expertise and professional profiles.
+                </div>
 
-        <div>
-          <span>✓</span>
-          Explore consultant expertise and professional profiles.
-        </div>
+                <div>
+                  <span>✓</span>
+                  Connect with experts for your business requirements.
+                </div>
+              </div>
 
-        <div>
-          <span>✓</span>
-          Connect with experts for your business requirements.
-        </div>
-      </div>
+              <Link to="/consultants" className="about-btn">
+                Explore Consultants <ArrowRight size={17} />
+              </Link>
+            </div>
 
-      <Link to="/consultants" className="about-btn">
-        Explore Consultants <ArrowRight size={17} />
-      </Link>
-    </div>
+            <div className="about-visual">
+              <div className="about-main-card">
+                <Code2 size={45} />
+                <h3>Technology Meets Expertise</h3>
+                <p>
+                  Find the right technical knowledge to move your business forward.
+                </p>
+              </div>
 
-    <div className="about-visual">
-      <div className="about-main-card">
-        <Code2 size={45} />
-        <h3>Technology Meets Expertise</h3>
-        <p>
-          Find the right technical knowledge to move your business forward.
-        </p>
-      </div>
+              <div className="about-small-card">
+                <Cloud size={25} />
+                <span>Cloud Solutions</span>
+              </div>
+            </div>
 
-      <div className="about-small-card">
-        <Cloud size={25} />
-        <span>Cloud Solutions</span>
-      </div>
-    </div>
+          </div>
+        </section>
 
-  </div>
-</section>
+        {/* REGISTRATION CTA SECTION */}
+        <section className="registration-section">
+          <div className="section-container">
 
+            <div className="registration-heading">
+              <span className="section-tag">GET STARTED</span>
 
-{/* REGISTRATION CTA SECTION */}
+              <h2>
+                Be Part of Our
+                <span> Expert Network</span>
+              </h2>
 
-<section className="registration-section">
-  <div className="section-container">
+              <p>
+                Whether you are looking for technical expertise or want to
+                showcase your professional skills, we have a place for you.
+              </p>
+            </div>
 
-    <div className="registration-heading">
-      <span className="section-tag">GET STARTED</span>
+            <div className="registration-grid">
 
-      <h2>
-        Be Part of Our
-        <span> Expert Network</span>
-      </h2>
+              <div className="registration-card consultant-cta">
+                <div className="registration-icon">
+                  <Code2 size={30} />
+                </div>
 
-      <p>
-        Whether you are looking for technical expertise or want to
-        showcase your professional skills, we have a place for you.
-      </p>
-    </div>
+                <h3>Are You a Technical Consultant?</h3>
 
-    <div className="registration-grid">
+                <p>
+                  Showcase your technical expertise, highlight your experience
+                  and connect with businesses looking for professional guidance.
+                </p>
 
-      <div className="registration-card consultant-cta">
-        <div className="registration-icon">
-          <Code2 size={30} />
-        </div>
+                <Link to="/contact" className="registration-btn">
+                  Join as a Consultant <ArrowRight size={17} />
+                </Link>
+              </div>
 
-        <h3>Are You a Technical Consultant?</h3>
+              <div className="registration-card client-cta">
+                <div className="registration-icon">
+                  <Globe size={30} />
+                </div>
 
-        <p>
-          Showcase your technical expertise, highlight your experience
-          and connect with businesses looking for professional guidance.
-        </p>
+                <h3>Looking for Technical Experts?</h3>
 
-        <Link to="/contact" className="registration-btn">
-          Join as a Consultant <ArrowRight size={17} />
-        </Link>
-      </div>
+                <p>
+                  Find skilled professionals who can help with your technology
+                  planning, development and consulting requirements.
+                </p>
 
-      <div className="registration-card client-cta">
-        <div className="registration-icon">
-          <Globe size={30} />
-        </div>
+                <Link to="/consultants" className="registration-btn">
+                  Post a Project <ArrowRight size={17} />
+                </Link>
+              </div>
 
-        <h3>Looking for Technical Experts?</h3>
-
-        <p>
-          Find skilled professionals who can help with your technology
-          planning, development and consulting requirements.
-        </p>
-
-        <Link to="/consultants" className="registration-btn">
-          Post a Project <ArrowRight size={17} />
-        </Link>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-
-
-
+            </div>
+          </div>
+        </section>
 
       </main>
 
-        <Footer />
+      <Footer />
     </>
   );
 }
