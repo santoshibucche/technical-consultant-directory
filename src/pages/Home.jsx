@@ -21,16 +21,58 @@ import {
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 
+
 const categories = [
-  { name: "Web Development", icon: <Code2 size={25} />, count: "Web technologies" },
-  { name: "Cloud Computing", icon: <Cloud size={25} />, count: "AWS, Azure & more" },
-  { name: "Database Management", icon: <Database size={25} />, count: "SQL & NoSQL" },
-  { name: "UI / UX Design", icon: <Palette size={25} />, count: "Design solutions" },
-  { name: "Cybersecurity", icon: <ShieldCheck size={25} />, count: "Security solutions" },
-  { name: "Mobile Development", icon: <Smartphone size={25} />, count: "Android & iOS" },
-  { name: "IT Consulting", icon: <Globe size={25} />, count: "Technology strategy" },
-  { name: "AI & Automation", icon: <Cpu size={25} />, count: "AI-powered solutions" }
+  {
+    name: "Web Development",
+    icon: <Code2 size={27} />,
+    count: "Web technologies",
+    description: "Build modern websites and web applications."
+  },
+  {
+    name: "Cloud Computing",
+    icon: <Cloud size={27} />,
+    count: "AWS, Azure & GCP",
+    description: "Cloud infrastructure, deployment and solutions."
+  },
+  {
+    name: "Database Management",
+    icon: <Database size={27} />,
+    count: "SQL & NoSQL",
+    description: "Manage, optimize and secure business data."
+  },
+  {
+    name: "UI / UX Design",
+    icon: <Palette size={27} />,
+    count: "Creative design",
+    description: "Create intuitive and engaging user experiences."
+  },
+  {
+    name: "Cybersecurity",
+    icon: <ShieldCheck size={27} />,
+    count: "Security solutions",
+    description: "Protect systems, networks and digital assets."
+  },
+  {
+    name: "Mobile Development",
+    icon: <Smartphone size={27} />,
+    count: "Android & iOS",
+    description: "Develop applications for mobile platforms."
+  },
+  {
+    name: "IT Consulting",
+    icon: <Globe size={27} />,
+    count: "Technology strategy",
+    description: "Get expert guidance for technology decisions."
+  },
+  {
+    name: "AI & Automation",
+    icon: <Cpu size={27} />,
+    count: "AI-powered solutions",
+    description: "Automate workflows with intelligent solutions."
+  }
 ];
+
 
 const newConsultants = [
   {
@@ -272,6 +314,7 @@ function Home() {
           </div>
         </section>
 
+
         {/* CONSULTANT CATEGORIES */}
         <section className="categories-section">
           <div className="section-container">
@@ -280,12 +323,12 @@ function Home() {
               <span className="section-tag">EXPLORE EXPERTISE</span>
 
               <h2>
-                Browse Consultants by <span>Category</span>
+                Explore Our <span>Consultant Categories</span>
               </h2>
 
               <p>
-                Find experienced professionals across different technology
-                domains to support your business requirements.
+                Discover skilled professionals across different technology
+                domains and find the right expertise for your business.
               </p>
             </div>
 
@@ -296,22 +339,36 @@ function Home() {
                   className="category-card"
                   key={index}
                 >
-                  <div className="category-icon">{category.icon}</div>
-                  <h3>{category.name}</h3>
-                  <p>{category.count}</p>
-                  <ArrowUpRight className="category-arrow" size={20} />
+                  <div className="category-card-top">
+                    <div className="category-icon">
+                      {category.icon}
+                    </div>
+
+                    <ArrowUpRight className="category-arrow" size={21} />
+                  </div>
+
+                  <div className="category-card-content">
+                    <h3>{category.name}</h3>
+                    <span className="category-count">{category.count}</span>
+                    <p>{category.description}</p>
+                  </div>
+
+                  <div className="category-explore">
+                    Explore Category <ArrowRight size={15} />
+                  </div>
                 </Link>
               ))}
             </div>
 
             <div className="categories-bottom">
               <Link to="/consultants" className="view-all-btn">
-                Explore All Consultants <ArrowRight size={17} />
+                View All Consultants <ArrowRight size={17} />
               </Link>
             </div>
 
           </div>
         </section>
+
 
         {/* NEW CONSULTANTS */}
         <section className="showcase-section">
