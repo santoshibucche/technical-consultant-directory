@@ -1795,3 +1795,15 @@ button {
     overflow-wrap: anywhere;
   }
 }
+
+
+
+.page-loader {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #159a9c;
+  font-size: 18px;
+  font-weight: 600;
+}
