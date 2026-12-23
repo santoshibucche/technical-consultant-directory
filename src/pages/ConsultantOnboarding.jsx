@@ -5,6 +5,8 @@ import { ArrowRight, ArrowLeft } from "lucide-react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 
+const PROFILE_KEY = "consultantProfile_1";
+
 const initialFormData = {
   fullName: "",
   professionalTitle: "",
@@ -25,31 +27,64 @@ const initialFormData = {
   timezone: "",
 };
 
+const githubPattern = /^https:\/\/github\.com\/[^/]+\/?$/;
+const linkedinPattern =
+  /^https:\/\/www\.linkedin\.com\/in\/[^/]+\/?$/;
+
+function loadInitialData() {
+  try {
+    const savedProfile = JSON.parse(
+      localStorage.getItem(PROFILE_KEY) || "{}"
+    );
+
+    return {
+      ...initialFormData,
+      ...savedProfile,
+      technicalSkills: Array.isArray(savedProfile.technicalSkills)
+        ? savedProfile.technicalSkills.join(", ")
+        : savedProfile.technicalSkills || "",
+      programmingLanguages: Array.isArray(
+        savedProfile.programmingLanguages
+      )
+        ? savedProfile.programmingLanguages.join(", ")
+        : savedProfile.programmingLanguages || "",
+      spokenLanguages: Array.isArray(savedProfile.spokenLanguages)
+        ? savedProfile.spokenLanguages.join(", ")
+        : savedProfile.spokenLanguages || "",
+      hourlyRate: savedProfile.hourlyRate ?? "",
+      sessionFee30: savedProfile.sessionFee30 ?? "",
+      sessionFee60: savedProfile.sessionFee60 ?? "",
+    };
+  } catch {
+    return { ...initialFormData };
+  }
+}
+
 function ConsultantOnboarding() {
   const navigate = useNavigate();
 
-  const [formData, setFormData] = useState(initialFormData);
+  const [formData, setFormData] = useState(loadInitialData);
   const [errors, setErrors] = useState({});
 
-  const totalFields = Object.keys(formData).length;
+  const totalFields = Object.keys(initialFormData).length;
 
   const completedFields = Object.entries(formData).filter(
     ([key, value]) => {
-      if (key === "github" || key === "linkedin") {
-        if (!value.trim()) return true;
-        if (key === "github") {
-          return /^https:\/\/github\.com\/[^/]+\/?$/.test(value.trim());
-        }
-        return /^https:\/\/www\.linkedin\.com\/in\/[^/]+\/?$/.test(
-          value.trim()
-        );
+      if (key === "github") {
+        return !value.trim() || githubPattern.test(value.trim());
+      }
+
+      if (key === "linkedin") {
+        return !value.trim() || linkedinPattern.test(value.trim());
       }
 
       return String(value).trim() !== "";
     }
   ).length;
 
-  const progress = Math.round((completedFields / totalFields) * 100);
+  const progress = Math.round(
+    (completedFields / totalFields) * 100
+  );
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -70,20 +105,30 @@ function ConsultantOnboarding() {
 
     const newErrors = {};
 
-    if (
-      formData.github &&
-      !/^https:\/\/github\.com\/[^/]+\/?$/.test(formData.github.trim())
-    ) {
-      newErrors.github = "Enter a valid GitHub profile URL.";
+    if (formData.github.trim() &&
+        !githubPattern.test(formData.github.trim())) {
+      newErrors.github =
+        "Enter a valid GitHub URL, e.g. https://github.com/username";
     }
 
-    if (
-      formData.linkedin &&
-      !/^https:\/\/www\.linkedin\.com\/in\/[^/]+\/?$/.test(
-        formData.linkedin.trim()
-      )
-    ) {
-      newErrors.linkedin = "Enter a valid LinkedIn profile URL.";
+    if (formData.linkedin.trim() &&
+        !linkedinPattern.test(formData.linkedin.trim())) {
+      newErrors.linkedin =
+        "Enter a valid LinkedIn URL, e.g. https://www.linkedin.com/in/username";
+    }
+
+    if (Number(formData.hourlyRate) <= 0) {
+      newErrors.hourlyRate = "Hourly rate must be greater than zero.";
+    }
+
+    if (Number(formData.sessionFee30) <= 0) {
+      newErrors.sessionFee30 =
+        "30-minute session fee must be greater than zero.";
+    }
+
+    if (Number(formData.sessionFee60) <= 0) {
+      newErrors.sessionFee60 =
+        "60-minute session fee must be greater than zero.";
     }
 
     setErrors(newErrors);
@@ -91,33 +136,44 @@ function ConsultantOnboarding() {
     if (Object.keys(newErrors).length > 0) return;
 
     try {
+      const existingProfile = JSON.parse(
+        localStorage.getItem(PROFILE_KEY) || "{}"
+      );
+
+      const updatedProfile = {
+        ...existingProfile,
+        ...formData,
+
+        technicalSkills: formData.technicalSkills
+          .split(",")
+          .map((skill) => skill.trim())
+          .filter(Boolean),
+
+        programmingLanguages: formData.programmingLanguages
+          .split(",")
+          .map((language) => language.trim())
+          .filter(Boolean),
+
+        spokenLanguages: formData.spokenLanguages
+          .split(",")
+          .map((language) => language.trim())
+          .filter(Boolean),
+
+        hourlyRate: Number(formData.hourlyRate),
+        sessionFee30: Number(formData.sessionFee30),
+        sessionFee60: Number(formData.sessionFee60),
+      };
+
       localStorage.setItem(
-        "consultantProfile_1",
-        JSON.stringify({
-          ...formData,
-          technicalSkills: formData.technicalSkills
-            .split(",")
-            .map((skill) => skill.trim())
-            .filter(Boolean),
-          programmingLanguages: formData.programmingLanguages
-            .split(",")
-            .map((language) => language.trim())
-            .filter(Boolean),
-          spokenLanguages: formData.spokenLanguages
-            .split(",")
-            .map((language) => language.trim())
-            .filter(Boolean),
-          hourlyRate: Number(formData.hourlyRate),
-          sessionFee30: Number(formData.sessionFee30),
-          sessionFee60: Number(formData.sessionFee60),
-        })
+        PROFILE_KEY,
+        JSON.stringify(updatedProfile)
       );
 
       alert("Consultant profile saved successfully!");
       navigate("/consultant-dashboard");
-    }  catch {
-  alert("Unable to save your profile. Please try again.");
-}
+    } catch {
+      alert("Unable to save your profile. Please try again.");
+    }
   };
 
   return (
@@ -148,7 +204,13 @@ function ConsultantOnboarding() {
               <strong>{progress}%</strong>
             </div>
 
-            <div className="progress-track">
+            <div
+              className="progress-track"
+              role="progressbar"
+              aria-valuenow={progress}
+              aria-valuemin="0"
+              aria-valuemax="100"
+            >
               <div
                 className="progress-fill"
                 style={{ width: `${progress}%` }}
@@ -294,6 +356,11 @@ function ConsultantOnboarding() {
                       placeholder="e.g. 50"
                       required
                     />
+                    {errors.hourlyRate && (
+                      <small className="onboarding-error">
+                        {errors.hourlyRate}
+                      </small>
+                    )}
                   </div>
 
                   <div className="onboarding-field">
@@ -324,6 +391,11 @@ function ConsultantOnboarding() {
                       placeholder="e.g. 25"
                       required
                     />
+                    {errors.sessionFee30 && (
+                      <small className="onboarding-error">
+                        {errors.sessionFee30}
+                      </small>
+                    )}
                   </div>
 
                   <div className="onboarding-field">
@@ -337,12 +409,17 @@ function ConsultantOnboarding() {
                       placeholder="e.g. 50"
                       required
                     />
+                    {errors.sessionFee60 && (
+                      <small className="onboarding-error">
+                        {errors.sessionFee60}
+                      </small>
+                    )}
                   </div>
 
                   <div className="onboarding-field">
                     <label>GitHub Profile URL</label>
                     <input
-                      type="url"
+                      type="text"
                       name="github"
                       value={formData.github}
                       onChange={handleChange}
@@ -358,7 +435,7 @@ function ConsultantOnboarding() {
                   <div className="onboarding-field">
                     <label>LinkedIn Profile URL</label>
                     <input
-                      type="url"
+                      type="text"
                       name="linkedin"
                       value={formData.linkedin}
                       onChange={handleChange}
