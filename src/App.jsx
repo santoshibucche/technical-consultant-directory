@@ -5,6 +5,7 @@ import LoginRegister from "./pages/LoginRegister";
 import ConsultantOnboarding from "./pages/ConsultantOnboarding";
 import ConsultantDashboard from "./pages/ConsultantDashboard";
 import ConsultantPortfolio from "./pages/ConsultantPortfolio";
+import ClientDashboard from "./pages/ClientDashboard";
 
 const Home = lazy(() => import("./pages/Home"));
 const Consultants = lazy(() => import("./pages/Consultants"));
@@ -40,6 +41,7 @@ function App() {
           path="/consultant-portfolio"
           element={<ConsultantPortfolio />}
         />
+        <Route path="/client-dashboard" element={<ClientDashboard />} />
 
       </Routes>
     </Suspense>
