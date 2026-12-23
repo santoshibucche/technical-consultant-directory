@@ -1,6 +1,10 @@
 
 import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
+import LoginRegister from "./pages/LoginRegister";
+import ConsultantOnboarding from "./pages/ConsultantOnboarding";
+import ConsultantDashboard from "./pages/ConsultantDashboard";
+import ConsultantPortfolio from "./pages/ConsultantPortfolio";
 
 const Home = lazy(() => import("./pages/Home"));
 const Consultants = lazy(() => import("./pages/Consultants"));
@@ -23,6 +27,20 @@ function App() {
         <Route path="/consultant/:id" element={<ConsultantProfile />} />
         <Route path="/membership" element={<MembershipPlans />} />
         <Route path="/contact" element={<ContactUs />} />
+        <Route path="/auth" element={<LoginRegister />} />
+        <Route
+          path="/consultant-onboarding"
+          element={<ConsultantOnboarding />}
+        />
+        <Route
+          path="/consultant-dashboard"
+          element={<ConsultantDashboard />}
+        />
+        <Route
+          path="/consultant-portfolio"
+          element={<ConsultantPortfolio />}
+        />
+
       </Routes>
     </Suspense>
   );

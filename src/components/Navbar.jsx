@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { NavLink, Link } from "react-router-dom";
 import { Menu, X } from "lucide-react";
@@ -14,6 +15,7 @@ function Navbar() {
         className="menu-toggle"
         onClick={() => setMenuOpen(!menuOpen)}
         aria-label="Toggle navigation"
+        aria-expanded={menuOpen}
       >
         {menuOpen ? <X size={25} /> : <Menu size={25} />}
       </button>
@@ -34,7 +36,7 @@ function Navbar() {
             Membership Plans
           </NavLink>
 
-          <Link to="/consultants" onClick={closeMenu}>
+          <Link to="/auth" onClick={closeMenu}>
             Post a Project
           </Link>
 
@@ -45,8 +47,9 @@ function Navbar() {
         </div>
 
         <div className="nav-actions">
+
           <Link
-            to="/contact"
+            to="/auth"
             className="login-btn"
             onClick={closeMenu}
           >
@@ -54,12 +57,13 @@ function Navbar() {
           </Link>
 
           <Link
-            to="/consultants"
+            to="/auth"
             className="register-btn"
             onClick={closeMenu}
           >
             Get Started
           </Link>
+
         </div>
 
       </div>
