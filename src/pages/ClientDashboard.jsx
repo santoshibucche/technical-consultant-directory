@@ -15,20 +15,41 @@ import {
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 
+const CLIENT_KEY = "clientCompany";
+const PROJECT_KEY = "clientProjects";
+
+const defaultCompany = {
+  name: "Tech Solutions",
+  website: "https://example.com",
+  email: "client@example.com",
+  phone: "",
+  country: "India",
+  companySize: "11-50",
+};
+
 function ClientDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
   const [showForm, setShowForm] = useState(false);
 
-  const [company, setCompany] = useState({
-    name: "Tech Solutions",
-    website: "https://example.com",
-    email: "client@example.com",
-    phone: "",
-    country: "India",
-    companySize: "11-50",
+  const [company, setCompany] = useState(() => {
+    try {
+      return {
+        ...defaultCompany,
+        ...JSON.parse(localStorage.getItem(CLIENT_KEY) || "{}"),
+      };
+    } catch {
+      return defaultCompany;
+    }
   });
 
-  const [projects, setProjects] = useState([]);
+  const [projects, setProjects] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(PROJECT_KEY) || "[]");
+    } catch {
+      return [];
+    }
+  });
+
   const [project, setProject] = useState({
     title: "",
     category: "",
@@ -45,20 +66,40 @@ function ClientDashboard() {
   ];
 
   const handleCompanyChange = (e) => {
-    setCompany({ ...company, [e.target.name]: e.target.value });
+    setCompany((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
+  };
+
+  const handleCompanySubmit = (e) => {
+    e.preventDefault();
+    localStorage.setItem(CLIENT_KEY, JSON.stringify(company));
+    alert("Company profile updated successfully!");
   };
 
   const handleProjectChange = (e) => {
-    setProject({ ...project, [e.target.name]: e.target.value });
+    setProject((prev) => ({
+      ...prev,
+      [e.target.name]: e.target.value,
+    }));
   };
 
   const handleProjectSubmit = (e) => {
     e.preventDefault();
 
-    setProjects((prev) => [
-      ...prev,
-      { ...project, id: Date.now(), status: "Open" },
-    ]);
+    const newProject = {
+      ...project,
+      id: Date.now(),
+      status: "Open",
+      budget: Number(project.budget),
+      createdAt: new Date().toISOString(),
+    };
+
+    const updatedProjects = [...projects, newProject];
+
+    setProjects(updatedProjects);
+    localStorage.setItem(PROJECT_KEY, JSON.stringify(updatedProjects));
 
     setProject({
       title: "",
@@ -72,7 +113,12 @@ function ClientDashboard() {
   };
 
   const deleteProject = (id) => {
-    setProjects((prev) => prev.filter((item) => item.id !== id));
+    const updatedProjects = projects.filter(
+      (item) => item.id !== id
+    );
+
+    setProjects(updatedProjects);
+    localStorage.setItem(PROJECT_KEY, JSON.stringify(updatedProjects));
   };
 
   return (
@@ -83,7 +129,7 @@ function ClientDashboard() {
         <aside className="client-sidebar">
           <div className="client-user">
             <div className="client-avatar">
-              {company.name.charAt(0).toUpperCase()}
+              {(company.name || "C").charAt(0).toUpperCase()}
             </div>
             <div>
               <h3>{company.name}</h3>
@@ -145,7 +191,9 @@ function ClientDashboard() {
 
                 <div className="client-stat-card">
                   <span>Open Projects</span>
-                  <h2>{projects.filter((p) => p.status === "Open").length}</h2>
+                  <h2>
+                    {projects.filter((p) => p.status === "Open").length}
+                  </h2>
                 </div>
 
                 <div className="client-stat-card">
@@ -160,6 +208,7 @@ function ClientDashboard() {
                 <p><strong>Website:</strong> {company.website}</p>
                 <p><strong>Email:</strong> {company.email}</p>
                 <p><strong>Country:</strong> {company.country}</p>
+
                 <button
                   className="client-text-btn"
                   onClick={() => setActiveTab("company")}
@@ -182,10 +231,7 @@ function ClientDashboard() {
 
               <form
                 className="client-content-card"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  alert("Company profile updated!");
-                }}
+                onSubmit={handleCompanySubmit}
               >
                 <div className="client-form-grid">
                   {[
@@ -198,6 +244,13 @@ function ClientDashboard() {
                     <div className="client-field" key={name}>
                       <label>{label}</label>
                       <input
+                        type={
+                          name === "email"
+                            ? "email"
+                            : name === "website"
+                              ? "url"
+                              : "text"
+                        }
                         name={name}
                         value={company[name]}
                         onChange={handleCompanyChange}
@@ -338,6 +391,7 @@ function ClientDashboard() {
                         className="client-delete-btn"
                         onClick={() => deleteProject(item.id)}
                         aria-label="Delete project"
+                        type="button"
                       >
                         <Trash2 size={18} />
                       </button>
@@ -352,6 +406,7 @@ function ClientDashboard() {
             <div className="client-content-card">
               <span className="auth-tag">CONSULTANT BOOKINGS</span>
               <h1>My Bookings</h1>
+
               <div className="client-empty">
                 <CalendarDays size={40} />
                 <h3>No bookings yet</h3>

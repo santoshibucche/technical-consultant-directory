@@ -10,7 +10,6 @@ function Navbar() {
 
   return (
     <nav className="navbar">
-
       <button
         className="menu-toggle"
         onClick={() => setMenuOpen(!menuOpen)}
@@ -21,41 +20,15 @@ function Navbar() {
       </button>
 
       <div className={`nav-content ${menuOpen ? "show" : ""}`}>
-
         <div className="nav-links">
-
-          <NavLink to="/" onClick={closeMenu}>
-            Home
-          </NavLink>
-
-          <NavLink to="/consultants" onClick={closeMenu}>
-            Find Consultants
-          </NavLink>
-
-          <NavLink to="/membership" onClick={closeMenu}>
-            Membership Plans
-          </NavLink>
-
-          <Link to="/auth" onClick={closeMenu}>
-            Post a Project
-          </Link>
-
-          <NavLink to="/contact" onClick={closeMenu}>
-            Contact Us
-          </NavLink>
-
+          <NavLink to="/" onClick={closeMenu}>Home</NavLink>
+          <NavLink to="/consultants" onClick={closeMenu}>Find Consultants</NavLink>
+          <NavLink to="/membership" onClick={closeMenu}>Membership Plans</NavLink>
+          <Link to="/auth" onClick={closeMenu}>Post a Project</Link>
+          <NavLink to="/contact" onClick={closeMenu}>Contact Us</NavLink>
         </div>
 
         <div className="nav-actions">
-
-          <Link
-            to="/auth"
-            className="login-btn"
-            onClick={closeMenu}
-          >
-            Login / Register
-          </Link>
-
           <Link
             to="/auth"
             className="register-btn"
@@ -63,9 +36,7 @@ function Navbar() {
           >
             Get Started
           </Link>
-
         </div>
-
       </div>
     </nav>
   );

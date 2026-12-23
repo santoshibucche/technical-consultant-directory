@@ -1,6 +1,6 @@
 
-import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useState, useMemo } from "react";
+import { Link } from "react-router-dom";
 import {
   Search,
   ArrowRight,
@@ -15,65 +15,66 @@ import {
   ArrowUpRight,
   MapPin,
   Star,
-  BadgeCheck
+  BadgeCheck,
 } from "lucide-react";
 
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import consultants from "../data/consultants";
 
-
+// Consultant categories
 const categories = [
   {
     name: "Web Development",
     icon: <Code2 size={27} />,
     count: "Web technologies",
-    description: "Build modern websites and web applications."
+    description: "Build modern websites and web applications.",
   },
   {
     name: "Cloud Computing",
     icon: <Cloud size={27} />,
     count: "AWS, Azure & GCP",
-    description: "Cloud infrastructure, deployment and solutions."
+    description: "Cloud infrastructure, deployment and solutions.",
   },
   {
     name: "Database Management",
     icon: <Database size={27} />,
     count: "SQL & NoSQL",
-    description: "Manage, optimize and secure business data."
+    description: "Manage, optimize and secure business data.",
   },
   {
     name: "UI / UX Design",
     icon: <Palette size={27} />,
     count: "Creative design",
-    description: "Create intuitive and engaging user experiences."
+    description: "Create intuitive and engaging user experiences.",
   },
   {
     name: "Cybersecurity",
     icon: <ShieldCheck size={27} />,
     count: "Security solutions",
-    description: "Protect systems, networks and digital assets."
+    description: "Protect systems, networks and digital assets.",
   },
   {
     name: "Mobile Development",
     icon: <Smartphone size={27} />,
     count: "Android & iOS",
-    description: "Develop applications for mobile platforms."
+    description: "Develop applications for mobile platforms.",
   },
   {
     name: "IT Consulting",
     icon: <Globe size={27} />,
     count: "Technology strategy",
-    description: "Get expert guidance for technology decisions."
+    description: "Get expert guidance for technology decisions.",
   },
   {
     name: "AI & Automation",
     icon: <Cpu size={27} />,
     count: "AI-powered solutions",
-    description: "Automate workflows with intelligent solutions."
-  }
+    description: "Automate workflows with intelligent solutions.",
+  },
 ];
 
-
+// Demo new consultants
 const newConsultants = [
   {
     id: 1,
@@ -81,7 +82,7 @@ const newConsultants = [
     role: "Full Stack Developer",
     skills: ["React", "Node.js", "MongoDB"],
     location: "New York, USA",
-    image: "https://i.pravatar.cc/150?img=12"
+    image: "https://i.pravatar.cc/150?img=12",
   },
   {
     id: 2,
@@ -89,7 +90,7 @@ const newConsultants = [
     role: "Cloud Consultant",
     skills: ["AWS", "Azure", "DevOps"],
     location: "London, UK",
-    image: "https://i.pravatar.cc/150?img=47"
+    image: "https://i.pravatar.cc/150?img=47",
   },
   {
     id: 3,
@@ -97,7 +98,7 @@ const newConsultants = [
     role: "Java Developer",
     skills: ["Java", "Spring Boot", "MySQL"],
     location: "Toronto, Canada",
-    image: "https://i.pravatar.cc/150?img=13"
+    image: "https://i.pravatar.cc/150?img=13",
   },
   {
     id: 4,
@@ -105,10 +106,11 @@ const newConsultants = [
     role: "UI/UX Designer",
     skills: ["Figma", "UI Design", "Prototyping"],
     location: "Sydney, Australia",
-    image: "https://i.pravatar.cc/150?img=44"
-  }
+    image: "https://i.pravatar.cc/150?img=44",
+  },
 ];
 
+// Demo featured consultants
 const featuredConsultants = [
   {
     id: 5,
@@ -116,7 +118,7 @@ const featuredConsultants = [
     role: "Senior Software Architect",
     skills: ["Architecture", "Java", "Microservices"],
     location: "Chicago, USA",
-    image: "https://i.pravatar.cc/150?img=11"
+    image: "https://i.pravatar.cc/150?img=11",
   },
   {
     id: 6,
@@ -124,7 +126,7 @@ const featuredConsultants = [
     role: "Cybersecurity Expert",
     skills: ["Security", "Networking", "Cloud"],
     location: "Madrid, Spain",
-    image: "https://i.pravatar.cc/150?img=45"
+    image: "https://i.pravatar.cc/150?img=45",
   },
   {
     id: 7,
@@ -132,7 +134,7 @@ const featuredConsultants = [
     role: "AI Consultant",
     skills: ["Python", "Machine Learning", "AI"],
     location: "Berlin, Germany",
-    image: "https://i.pravatar.cc/150?img=14"
+    image: "https://i.pravatar.cc/150?img=14",
   },
   {
     id: 8,
@@ -140,11 +142,16 @@ const featuredConsultants = [
     role: "Database Consultant",
     skills: ["SQL", "PostgreSQL", "Database"],
     location: "Dubai, UAE",
-    image: "https://i.pravatar.cc/150?img=48"
-  }
+    image: "https://i.pravatar.cc/150?img=48",
+  },
 ];
 
+// Reusable consultant card
 function ConsultantCard({ consultant, featured = false }) {
+  const name = consultant.name;
+  const role = consultant.title || consultant.role;
+  const skills = consultant.skills || [];
+
   return (
     <article className="consultant-card">
       {featured && (
@@ -156,13 +163,13 @@ function ConsultantCard({ consultant, featured = false }) {
       <div className="consultant-card-top">
         <img
           src={consultant.image}
-          alt={`Profile of ${consultant.name}`}
+          alt={`Profile of ${name}`}
           className="consultant-image"
         />
 
         <div className="consultant-info">
-          <h3>{consultant.name}</h3>
-          <p>{consultant.role}</p>
+          <h3>{name}</h3>
+          <p>{role}</p>
         </div>
 
         <BadgeCheck className="verified-icon" size={20} />
@@ -174,15 +181,12 @@ function ConsultantCard({ consultant, featured = false }) {
       </div>
 
       <div className="consultant-skills">
-        {consultant.skills.map((skill, index) => (
+        {skills.map((skill, index) => (
           <span key={index}>{skill}</span>
         ))}
       </div>
 
-      <Link
-        to={`/consultant/${consultant.id}`}
-        className="profile-btn"
-      >
+      <Link to={`/consultant/${consultant.id}`} className="profile-btn">
         View Profile <ArrowRight size={16} />
       </Link>
     </article>
@@ -193,15 +197,40 @@ function Home() {
   const [search, setSearch] = useState("");
   const [location, setLocation] = useState("");
 
-  const navigate = useNavigate();
+  // Search consultants using actual consultants.js data
+  const filteredConsultants = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    const place = location.trim().toLowerCase();
 
-  const handleSearch = (e) => {
-    e.preventDefault();
+    if (!query && !place) {
+      return [];
+    }
 
-    navigate(
-      `/consultants?search=${encodeURIComponent(search.trim())}&location=${encodeURIComponent(location.trim())}`
-    );
-  };
+    return consultants.filter((consultant) => {
+      const searchableText = [
+        consultant.name,
+        consultant.title,
+        consultant.role,
+        consultant.summary,
+        consultant.location,
+        ...(consultant.skills || []),
+        ...(consultant.programmingLanguages || []),
+        ...(consultant.spokenLanguages || []),
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+
+      const matchesSearch =
+        !query || searchableText.includes(query);
+
+      const matchesLocation =
+        !place ||
+        (consultant.location || "").toLowerCase().includes(place);
+
+      return matchesSearch && matchesLocation;
+    });
+  }, [search, location]);
 
   return (
     <>
@@ -211,7 +240,6 @@ function Home() {
         {/* HERO SECTION */}
         <section className="hero-section">
           <div className="hero-container">
-
             <div className="hero-content">
               <div className="hero-tag">
                 <Code2 size={16} />
@@ -230,8 +258,11 @@ function Home() {
                 and expert technical guidance.
               </p>
 
-              {/* UPDATED SEARCH SECTION */}
-              <form className="hero-search" onSubmit={handleSearch}>
+              {/* HOME PAGE SEARCH */}
+              <form
+                className="hero-search"
+                onSubmit={(e) => e.preventDefault()}
+              >
                 <div className="search-field">
                   <Search size={21} />
 
@@ -261,6 +292,59 @@ function Home() {
                 </button>
               </form>
 
+              {/* LIVE SEARCH RESULTS */}
+              {(search.trim() || location.trim()) && (
+                <div className="home-search-results">
+                  <div className="home-search-results-heading">
+                    <h3>Search Results</h3>
+
+                    <span>
+                      {filteredConsultants.length} consultants found
+                    </span>
+                  </div>
+
+                  {filteredConsultants.length > 0 ? (
+                    <div className="home-search-results-list">
+                      {filteredConsultants.slice(0, 5).map((consultant) => (
+                        <div
+                          className="home-search-result"
+                          key={consultant.id}
+                        >
+                          <img
+                            src={consultant.image}
+                            alt={consultant.name}
+                          />
+
+                          <div className="home-search-result-info">
+                            <h4>{consultant.name}</h4>
+                            <p>{consultant.title || consultant.role}</p>
+
+                            <span>
+                              <MapPin size={13} />
+                              {consultant.location}
+                            </span>
+                          </div>
+
+                          <Link to={`/consultant/${consultant.id}`}>
+                            View Profile <ArrowRight size={15} />
+                          </Link>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="no-home-results">
+                      No consultants found. Try another skill or location.
+                    </p>
+                  )}
+
+                  {filteredConsultants.length > 5 && (
+                    <p className="home-results-note">
+                      Showing first 5 matching consultants.
+                    </p>
+                  )}
+                </div>
+              )}
+
               <div className="hero-actions">
                 <Link to="/consultants" className="hero-primary-btn">
                   Find a Consultant <ArrowRight size={18} />
@@ -284,6 +368,7 @@ function Home() {
                 </div>
 
                 <h3>Technology Expertise</h3>
+
                 <p>
                   Find professionals with the skills your business needs.
                 </p>
@@ -299,6 +384,7 @@ function Home() {
 
                 <div className="visual-bottom">
                   <div className="visual-avatar">T</div>
+
                   <div>
                     <h4>Expert Network</h4>
                     <p>Connect. Collaborate. Grow.</p>
@@ -310,15 +396,12 @@ function Home() {
                 <span>✦</span> Find your expertise
               </div>
             </div>
-
           </div>
         </section>
-
 
         {/* CONSULTANT CATEGORIES */}
         <section className="categories-section">
           <div className="section-container">
-
             <div className="section-heading">
               <span className="section-tag">EXPLORE EXPERTISE</span>
 
@@ -335,21 +418,26 @@ function Home() {
             <div className="categories-grid">
               {categories.map((category, index) => (
                 <Link
-                  to={`/consultants?category=${encodeURIComponent(category.name)}`}
+                  to={`/consultants?category=${encodeURIComponent(
+                    category.name
+                  )}`}
                   className="category-card"
                   key={index}
                 >
                   <div className="category-card-top">
-                    <div className="category-icon">
-                      {category.icon}
-                    </div>
+                    <div className="category-icon">{category.icon}</div>
 
-                    <ArrowUpRight className="category-arrow" size={21} />
+                    <ArrowUpRight
+                      className="category-arrow"
+                      size={21}
+                    />
                   </div>
 
                   <div className="category-card-content">
                     <h3>{category.name}</h3>
-                    <span className="category-count">{category.count}</span>
+                    <span className="category-count">
+                      {category.count}
+                    </span>
                     <p>{category.description}</p>
                   </div>
 
@@ -365,19 +453,19 @@ function Home() {
                 View All Consultants <ArrowRight size={17} />
               </Link>
             </div>
-
           </div>
         </section>
-
 
         {/* NEW CONSULTANTS */}
         <section className="showcase-section">
           <div className="section-container">
-
             <div className="showcase-heading">
               <div>
                 <span className="section-tag">RECENTLY JOINED</span>
-                <h2>New <span>Consultants</span></h2>
+                <h2>
+                  New <span>Consultants</span>
+                </h2>
+
                 <p>
                   Meet professionals who have recently joined our directory.
                 </p>
@@ -396,18 +484,19 @@ function Home() {
                 />
               ))}
             </div>
-
           </div>
         </section>
 
         {/* FEATURED CONSULTANTS */}
         <section className="showcase-section featured-section">
           <div className="section-container">
-
             <div className="showcase-heading">
               <div>
                 <span className="section-tag">TOP PROFESSIONALS</span>
-                <h2>Featured <span>Consultants</span></h2>
+                <h2>
+                  Featured <span>Consultants</span>
+                </h2>
+
                 <p>
                   Explore selected professionals and their technical expertise.
                 </p>
@@ -427,14 +516,12 @@ function Home() {
                 />
               ))}
             </div>
-
           </div>
         </section>
 
         {/* ABOUT PLATFORM SECTION */}
         <section className="about-section">
           <div className="section-container about-container">
-
             <div className="about-content">
               <span className="section-tag">ABOUT OUR PLATFORM</span>
 
@@ -475,6 +562,7 @@ function Home() {
               <div className="about-main-card">
                 <Code2 size={45} />
                 <h3>Technology Meets Expertise</h3>
+
                 <p>
                   Find the right technical knowledge to move your business forward.
                 </p>
@@ -485,14 +573,12 @@ function Home() {
                 <span>Cloud Solutions</span>
               </div>
             </div>
-
           </div>
         </section>
 
         {/* REGISTRATION CTA SECTION */}
         <section className="registration-section">
           <div className="section-container">
-
             <div className="registration-heading">
               <span className="section-tag">GET STARTED</span>
 
@@ -508,7 +594,6 @@ function Home() {
             </div>
 
             <div className="registration-grid">
-
               <div className="registration-card consultant-cta">
                 <div className="registration-icon">
                   <Code2 size={30} />
@@ -521,7 +606,7 @@ function Home() {
                   and connect with businesses looking for professional guidance.
                 </p>
 
-                <Link to="/contact" className="registration-btn">
+                <Link to="/auth" className="registration-btn">
                   Join as a Consultant <ArrowRight size={17} />
                 </Link>
               </div>
@@ -538,15 +623,13 @@ function Home() {
                   planning, development and consulting requirements.
                 </p>
 
-                <Link to="/consultants" className="registration-btn">
+                <Link to="/auth" className="registration-btn">
                   Post a Project <ArrowRight size={17} />
                 </Link>
               </div>
-
             </div>
           </div>
         </section>
-
       </main>
 
       <Footer />

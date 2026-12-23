@@ -1,0 +1,166 @@
+.membership-page {
+  background: #f4f8fa;
+  min-height: 100vh;
+  color: #16324f;
+}
+
+.membership-container {
+  max-width: 1200px;
+  margin: auto;
+  padding: 60px 24px;
+}
+
+.membership-heading {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.membership-heading h1 {
+  font-size: 38px;
+  margin-bottom: 12px;
+}
+
+.membership-heading p {
+  color: #71808d;
+  font-size: 16px;
+}
+
+.membership-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+.membership-tabs button {
+  padding: 12px 25px;
+  border: 1px solid #159a9c;
+  background: white;
+  color: #16324f;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.membership-tabs button.active {
+  background: #159a9c;
+  color: white;
+}
+
+.membership-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  align-items: stretch;
+}
+
+.membership-card {
+  background: white;
+  border: 1px solid #e1e9ed;
+  border-radius: 16px;
+  padding: 30px 24px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 5px 20px rgba(22, 50, 79, 0.06);
+}
+
+.membership-card.popular {
+  border: 2px solid #159a9c;
+  transform: translateY(-8px);
+}
+
+.popular-badge {
+  background: #159a9c;
+  color: white;
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  position: absolute;
+  top: -14px;
+  right: 20px;
+}
+
+.membership-card h2 {
+  font-size: 23px;
+  margin-bottom: 10px;
+}
+
+.membership-price {
+  font-size: 36px;
+  font-weight: 800;
+  margin: 15px 0;
+}
+
+.membership-price span {
+  font-size: 14px;
+  color: #71808d;
+  font-weight: 400;
+}
+
+.membership-features {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+  flex: 1;
+}
+
+.membership-features li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 15px;
+  color: #526575;
+  font-size: 14px;
+}
+
+.membership-card a {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  background: #16324f;
+  color: white;
+  padding: 13px;
+  border-radius: 8px;
+  font-weight: 600;
+  margin-top: 15px;
+}
+
+.membership-card a:hover {
+  background: #159a9c;
+}
+
+.membership-contact {
+  text-align: center;
+  margin-top: 50px;
+}
+
+.membership-contact a {
+  color: #159a9c;
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .membership-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .membership-container {
+    padding: 40px 16px;
+  }
+
+  .membership-heading h1 {
+    font-size: 28px;
+  }
+
+  .membership-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .membership-card.popular {
+    transform: none;
+  }
+}

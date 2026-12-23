@@ -1,43 +1,69 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowLeft } from "lucide-react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 
-function ConsultantOnboarding() {
-  const [formData, setFormData] = useState({
-    fullName: "",
-    professionalTitle: "",
-    email: "",
-    location: "",
-    technicalSkills: "",
-    programmingLanguages: "",
-    spokenLanguages: "",
-    experience: "",
-    summary: "",
-    hourlyRate: "",
-    github: "",
-    linkedin: "",
-    workingHours: "",
-    timezone: "",
-  });
+const initialFormData = {
+  fullName: "",
+  professionalTitle: "",
+  email: "",
+  location: "",
+  technicalSkills: "",
+  programmingLanguages: "",
+  spokenLanguages: "",
+  experience: "",
+  summary: "",
+  hourlyRate: "",
+  budgetRange: "",
+  sessionFee30: "",
+  sessionFee60: "",
+  github: "",
+  linkedin: "",
+  workingHours: "",
+  timezone: "",
+};
 
+function ConsultantOnboarding() {
+  const navigate = useNavigate();
+
+  const [formData, setFormData] = useState(initialFormData);
   const [errors, setErrors] = useState({});
+
+  const totalFields = Object.keys(formData).length;
+
+  const completedFields = Object.entries(formData).filter(
+    ([key, value]) => {
+      if (key === "github" || key === "linkedin") {
+        if (!value.trim()) return true;
+        if (key === "github") {
+          return /^https:\/\/github\.com\/[^/]+\/?$/.test(value.trim());
+        }
+        return /^https:\/\/www\.linkedin\.com\/in\/[^/]+\/?$/.test(
+          value.trim()
+        );
+      }
+
+      return String(value).trim() !== "";
+    }
+  ).length;
+
+  const progress = Math.round((completedFields / totalFields) * 100);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+
     setFormData((prev) => ({
       ...prev,
       [name]: value,
     }));
+
+    setErrors((prev) => ({
+      ...prev,
+      [name]: "",
+    }));
   };
-
-  const completedFields = Object.values(formData).filter(
-    (value) => String(value).trim() !== ""
-  ).length;
-
-  const progress = Math.round((completedFields / 14) * 100);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -46,14 +72,16 @@ function ConsultantOnboarding() {
 
     if (
       formData.github &&
-      !formData.github.startsWith("https://github.com/")
+      !/^https:\/\/github\.com\/[^/]+\/?$/.test(formData.github.trim())
     ) {
       newErrors.github = "Enter a valid GitHub profile URL.";
     }
 
     if (
       formData.linkedin &&
-      !formData.linkedin.startsWith("https://www.linkedin.com/in/")
+      !/^https:\/\/www\.linkedin\.com\/in\/[^/]+\/?$/.test(
+        formData.linkedin.trim()
+      )
     ) {
       newErrors.linkedin = "Enter a valid LinkedIn profile URL.";
     }
@@ -62,8 +90,34 @@ function ConsultantOnboarding() {
 
     if (Object.keys(newErrors).length > 0) return;
 
-    console.log("Consultant Profile:", formData);
-    alert("Consultant onboarding form submitted successfully!");
+    try {
+      localStorage.setItem(
+        "consultantProfile_1",
+        JSON.stringify({
+          ...formData,
+          technicalSkills: formData.technicalSkills
+            .split(",")
+            .map((skill) => skill.trim())
+            .filter(Boolean),
+          programmingLanguages: formData.programmingLanguages
+            .split(",")
+            .map((language) => language.trim())
+            .filter(Boolean),
+          spokenLanguages: formData.spokenLanguages
+            .split(",")
+            .map((language) => language.trim())
+            .filter(Boolean),
+          hourlyRate: Number(formData.hourlyRate),
+          sessionFee30: Number(formData.sessionFee30),
+          sessionFee60: Number(formData.sessionFee60),
+        })
+      );
+
+      alert("Consultant profile saved successfully!");
+      navigate("/consultant-dashboard");
+    }  catch {
+  alert("Unable to save your profile. Please try again.");
+}
   };
 
   return (
@@ -226,7 +280,7 @@ function ConsultantOnboarding() {
 
               <section className="onboarding-section">
                 <h2>Budget & Professional Links</h2>
-                <p>Set your hourly rate and share your professional profiles.</p>
+                <p>Set your rates and share your professional profiles.</p>
 
                 <div className="onboarding-grid">
                   <div className="onboarding-field">
@@ -243,6 +297,49 @@ function ConsultantOnboarding() {
                   </div>
 
                   <div className="onboarding-field">
+                    <label>Budget Range *</label>
+                    <select
+                      name="budgetRange"
+                      value={formData.budgetRange}
+                      onChange={handleChange}
+                      required
+                    >
+                      <option value="">Select budget range</option>
+                      <option value="Under $25">Under $25/hour</option>
+                      <option value="$25-$50">$25–$50/hour</option>
+                      <option value="$50-$100">$50–$100/hour</option>
+                      <option value="$100-$200">$100–$200/hour</option>
+                      <option value="$200+">$200+/hour</option>
+                    </select>
+                  </div>
+
+                  <div className="onboarding-field">
+                    <label>30-Minute Session Fee (USD) *</label>
+                    <input
+                      type="number"
+                      name="sessionFee30"
+                      min="1"
+                      value={formData.sessionFee30}
+                      onChange={handleChange}
+                      placeholder="e.g. 25"
+                      required
+                    />
+                  </div>
+
+                  <div className="onboarding-field">
+                    <label>60-Minute Session Fee (USD) *</label>
+                    <input
+                      type="number"
+                      name="sessionFee60"
+                      min="1"
+                      value={formData.sessionFee60}
+                      onChange={handleChange}
+                      placeholder="e.g. 50"
+                      required
+                    />
+                  </div>
+
+                  <div className="onboarding-field">
                     <label>GitHub Profile URL</label>
                     <input
                       type="url"
@@ -252,7 +349,9 @@ function ConsultantOnboarding() {
                       placeholder="https://github.com/username"
                     />
                     {errors.github && (
-                      <small className="onboarding-error">{errors.github}</small>
+                      <small className="onboarding-error">
+                        {errors.github}
+                      </small>
                     )}
                   </div>
 
@@ -266,7 +365,9 @@ function ConsultantOnboarding() {
                       placeholder="https://www.linkedin.com/in/username"
                     />
                     {errors.linkedin && (
-                      <small className="onboarding-error">{errors.linkedin}</small>
+                      <small className="onboarding-error">
+                        {errors.linkedin}
+                      </small>
                     )}
                   </div>
                 </div>
@@ -278,7 +379,7 @@ function ConsultantOnboarding() {
 
                 <div className="onboarding-grid">
                   <div className="onboarding-field">
-                    <label>Working Hours *</label>
+                    <label>Weekly Working Schedule *</label>
                     <input
                       name="workingHours"
                       value={formData.workingHours}

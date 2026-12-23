@@ -13,31 +13,60 @@ import {
   ExternalLink,
 } from "lucide-react";
 
-
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+
+const defaultProfile = {
+  fullName: "Alex Morgan",
+  professionalTitle: "Full Stack Developer",
+  email: "alex@example.com",
+  location: "New York, USA",
+  technicalSkills: "React, Java, Spring Boot, MySQL",
+  programmingLanguages: "Java, JavaScript, Python",
+  spokenLanguages: "English, Spanish",
+  experience: "3-5 years",
+  summary:
+    "Experienced developer passionate about building scalable web applications and delivering reliable software solutions.",
+  hourlyRate: "50",
+  budgetRange: "$25-$50",
+  sessionFee30: "25",
+  sessionFee60: "50",
+  github: "",
+  linkedin: "",
+  workingHours: "Monday-Friday, 9 AM-5 PM",
+  timezone: "America/New_York",
+};
+
+function loadProfile() {
+  try {
+    const savedProfile = localStorage.getItem("consultantProfile_1");
+
+    if (!savedProfile) return defaultProfile;
+
+    const data = JSON.parse(savedProfile);
+
+    return {
+      ...defaultProfile,
+      ...data,
+      technicalSkills: Array.isArray(data.technicalSkills)
+        ? data.technicalSkills.join(", ")
+        : data.technicalSkills || "",
+      programmingLanguages: Array.isArray(data.programmingLanguages)
+        ? data.programmingLanguages.join(", ")
+        : data.programmingLanguages || "",
+      spokenLanguages: Array.isArray(data.spokenLanguages)
+        ? data.spokenLanguages.join(", ")
+        : data.programmingLanguages || "",
+    };
+  } catch {
+    return defaultProfile;
+  }
+}
 
 function ConsultantDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
   const [isEditing, setIsEditing] = useState(false);
-
-  const [profile, setProfile] = useState({
-    fullName: "Alex Morgan",
-    professionalTitle: "Full Stack Developer",
-    email: "alex@example.com",
-    location: "New York, USA",
-    technicalSkills: "React, Java, Spring Boot, MySQL",
-    programmingLanguages: "Java, JavaScript, Python",
-    spokenLanguages: "English, Spanish",
-    experience: "3-5 years",
-    summary:
-      "Experienced developer passionate about building scalable web applications and delivering reliable software solutions.",
-    hourlyRate: "50",
-    github: "https://github.com/",
-    linkedin: "https://www.linkedin.com/in/",
-    workingHours: "Monday-Friday, 9 AM-5 PM",
-    timezone: "America/New_York",
-  });
+  const [profile, setProfile] = useState(loadProfile);
 
   const handleChange = (e) => {
     setProfile((prev) => ({
@@ -51,22 +80,33 @@ function ConsultantDashboard() {
 
     if (
       profile.github &&
-      !profile.github.startsWith("https://github.com/")
+      !/^https:\/\/github\.com\/[^/]+\/?$/.test(profile.github.trim())
     ) {
-      alert("Please enter a valid GitHub URL.");
+      alert("Please enter a valid GitHub profile URL.");
       return;
     }
 
     if (
       profile.linkedin &&
-      !profile.linkedin.startsWith("https://www.linkedin.com/in/")
+      !/^https:\/\/www\.linkedin\.com\/in\/[^/]+\/?$/.test(
+        profile.linkedin.trim()
+      )
     ) {
-      alert("Please enter a valid LinkedIn URL.");
+      alert("Please enter a valid LinkedIn profile URL.");
       return;
     }
 
-    setIsEditing(false);
-    alert("Profile updated successfully!");
+    try {
+      localStorage.setItem(
+        "consultantProfile_1",
+        JSON.stringify(profile)
+      );
+
+      setIsEditing(false);
+      alert("Profile updated successfully!");
+    } catch {
+      alert("Unable to save your profile. Please try again.");
+    }
   };
 
   const profileFields = [
@@ -80,54 +120,60 @@ function ConsultantDashboard() {
     "experience",
     "summary",
     "hourlyRate",
+    "budgetRange",
+    "sessionFee30",
+    "sessionFee60",
     "github",
     "linkedin",
     "workingHours",
     "timezone",
   ];
 
- const isFieldComplete = (field) => {
-  const value = String(profile[field] ?? "").trim();
+  const isFieldComplete = (field) => {
+    const value = String(profile[field] ?? "").trim();
 
-  if (!value) return false;
+    if (!value) return false;
 
-  if (field === "github") {
-    return /^https:\/\/github\.com\/[^/]+\/?$/.test(value);
-  }
+    if (field === "github") {
+      return /^https:\/\/github\.com\/[^/]+\/?$/.test(value);
+    }
 
-  if (field === "linkedin") {
-    return /^https:\/\/www\.linkedin\.com\/in\/[^/]+\/?$/.test(value);
-  }
+    if (field === "linkedin") {
+      return /^https:\/\/www\.linkedin\.com\/in\/[^/]+\/?$/.test(value);
+    }
 
-  return true;
-};
+    return true;
+  };
 
-const completedFields = profileFields.filter(isFieldComplete).length;
+  const completedFields = profileFields.filter(isFieldComplete).length;
 
-const completion = Math.round(
-  (completedFields / profileFields.length) * 100
-);
+  const completion = Math.round(
+    (completedFields / profileFields.length) * 100
+  );
 
-const missingFields = profileFields.filter(
-  (field) => !isFieldComplete(field)
-);
+  const missingFields = profileFields.filter(
+    (field) => !isFieldComplete(field)
+  );
 
-const fieldLabels = {
-  fullName: "Full Name",
-  professionalTitle: "Professional Title",
-  email: "Email Address",
-  location: "Location",
-  technicalSkills: "Technical Skills",
-  programmingLanguages: "Programming Languages",
-  spokenLanguages: "Languages Spoken",
-  experience: "Experience",
-  summary: "Professional Summary",
-  hourlyRate: "Hourly Rate",
-  github: "GitHub URL",
-  linkedin: "LinkedIn URL",
-  workingHours: "Working Hours",
-  timezone: "Timezone",
-};
+  const fieldLabels = {
+    fullName: "Full Name",
+    professionalTitle: "Professional Title",
+    email: "Email Address",
+    location: "Location",
+    technicalSkills: "Technical Skills",
+    programmingLanguages: "Programming Languages",
+    spokenLanguages: "Languages Spoken",
+    experience: "Experience",
+    summary: "Professional Summary",
+    hourlyRate: "Hourly Rate",
+    budgetRange: "Budget Range",
+    sessionFee30: "30-Minute Session Fee",
+    sessionFee60: "60-Minute Session Fee",
+    github: "GitHub URL",
+    linkedin: "LinkedIn URL",
+    workingHours: "Working Hours",
+    timezone: "Timezone",
+  };
 
   const menuItems = [
     { id: "overview", label: "Overview", icon: LayoutDashboard },
@@ -146,6 +192,7 @@ const fieldLabels = {
             <div className="dashboard-avatar">
               {profile.fullName.charAt(0).toUpperCase()}
             </div>
+
             <div>
               <h3>{profile.fullName}</h3>
               <p>Consultant Account</p>
@@ -216,73 +263,95 @@ const fieldLabels = {
                 </div>
               </div>
 
-             
-<div className="dashboard-content-card">
-  <div className="dashboard-card-heading">
-    <div>
-      <h2>Profile Completion</h2>
-      <p>Keep your profile updated to help clients find you.</p>
-    </div>
-    <strong>{completion}%</strong>
-  </div>
+              <div className="dashboard-content-card">
+                <div className="dashboard-card-heading">
+                  <div>
+                    <h2>Profile Completion</h2>
+                    <p>
+                      Keep your profile updated to help clients find you.
+                    </p>
+                  </div>
+                  <strong>{completion}%</strong>
+                </div>
 
-  <div className="progress-track">
-    <div
-      className="progress-fill"
-      style={{ width: `${completion}%` }}
-    />
-  </div>
+                <div className="progress-track">
+                  <div
+                    className="progress-fill"
+                    style={{ width: `${completion}%` }}
+                  />
+                </div>
 
-  <button
-    className="dashboard-text-btn"
-    onClick={() => setActiveTab("profile")}
-  >
-    Complete your profile <ExternalLink size={15} />
-  </button>
+                <button
+                  className="dashboard-text-btn"
+                  onClick={() => setActiveTab("profile")}
+                >
+                  Complete your profile <ExternalLink size={15} />
+                </button>
 
-  {/* Profile Checklist */}
-  <div className="profile-missing-fields">
-    <h3>Profile Checklist</h3>
+                <div className="profile-missing-fields">
+                  <h3>Profile Checklist</h3>
 
-    {missingFields.length === 0 ? (
-      <p className="profile-complete-message">
-        All profile details are completed!
-      </p>
-    ) : (
-      <>
-        <p>
-          You still have {missingFields.length} fields to complete.
-        </p>
+                  {missingFields.length === 0 ? (
+                    <p className="profile-complete-message">
+                      All profile details are completed!
+                    </p>
+                  ) : (
+                    <>
+                      <p>
+                        You still have {missingFields.length} fields to
+                        complete.
+                      </p>
 
-        <ul>
-          {missingFields.map((field) => (
-            <li key={field}>{fieldLabels[field]}</li>
-          ))}
-        </ul>
-      </>
-    )}
-  </div>
-</div>
-
+                      <ul>
+                        {missingFields.map((field) => (
+                          <li key={field}>{fieldLabels[field]}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </div>
+              </div>
 
               <div className="dashboard-content-card">
                 <h2>Professional Information</h2>
+
                 <div className="dashboard-info">
-                  <p><strong>Professional Title:</strong> {profile.professionalTitle}</p>
-                  <p><strong>Email:</strong> {profile.email}</p>
-                  <p><strong>Location:</strong> {profile.location}</p>
-                  <p><strong>Skills:</strong> {profile.technicalSkills}</p>
-                  <p><strong>Languages:</strong> {profile.spokenLanguages}</p>
+                  <p>
+                    <strong>Professional Title:</strong>{" "}
+                    {profile.professionalTitle}
+                  </p>
+                  <p>
+                    <strong>Email:</strong> {profile.email}
+                  </p>
+                  <p>
+                    <strong>Location:</strong> {profile.location}
+                  </p>
+                  <p>
+                    <strong>Skills:</strong> {profile.technicalSkills}
+                  </p>
+                  <p>
+                    <strong>Languages:</strong> {profile.spokenLanguages}
+                  </p>
+                  <p>
+                    <strong>Budget Range:</strong> {profile.budgetRange}
+                  </p>
+                  <p>
+                    <strong>30-Minute Session:</strong> ${profile.sessionFee30}
+                  </p>
+                  <p>
+                    <strong>60-Minute Session:</strong> ${profile.sessionFee60}
+                  </p>
                 </div>
               </div>
-              <div className="dashboard-content-card">
-  <h2>Technical Expertise</h2>
-  <p>Select categories that match your professional skills.</p>
 
-  <Link to="/categories" className="dashboard-edit-btn">
-    Manage Categories
-  </Link>
-</div>
+              <div className="dashboard-content-card">
+                <h2>Technical Expertise</h2>
+                <p>Select categories that match your professional skills.</p>
+
+                <Link to="/categories" className="dashboard-edit-btn">
+                  Manage Categories
+                </Link>
+              </div>
             </>
           )}
 
@@ -305,7 +374,10 @@ const fieldLabels = {
                 ) : (
                   <button
                     className="dashboard-cancel-btn"
-                    onClick={() => setIsEditing(false)}
+                    onClick={() => {
+                      setProfile(loadProfile());
+                      setIsEditing(false);
+                    }}
                   >
                     <X size={17} /> Cancel
                   </button>
@@ -328,6 +400,9 @@ const fieldLabels = {
                     ["spokenLanguages", "Languages Spoken"],
                     ["experience", "Experience"],
                     ["hourlyRate", "Hourly Rate (USD)"],
+                    ["budgetRange", "Budget Range"],
+                    ["sessionFee30", "30-Minute Session Fee (USD)"],
+                    ["sessionFee60", "60-Minute Session Fee (USD)"],
                     ["github", "GitHub URL"],
                     ["linkedin", "LinkedIn URL"],
                     ["workingHours", "Working Hours"],
@@ -337,10 +412,12 @@ const fieldLabels = {
                       <label>{label}</label>
                       <input
                         name={name}
-                        value={profile[name]}
+                        value={profile[name] || ""}
                         onChange={handleChange}
                         disabled={!isEditing}
-                        required
+                        required={
+                          !["github", "linkedin"].includes(name)
+                        }
                       />
                     </div>
                   ))}
@@ -350,7 +427,7 @@ const fieldLabels = {
                   <label>Professional Summary</label>
                   <textarea
                     name="summary"
-                    value={profile.summary}
+                    value={profile.summary || ""}
                     onChange={handleChange}
                     disabled={!isEditing}
                     rows="5"
@@ -368,18 +445,21 @@ const fieldLabels = {
           )}
 
           {activeTab === "projects" && (
-  <div className="dashboard-title">
-    <div>
-      <span className="auth-tag">PROJECT MANAGEMENT</span>
-      <h1>My Projects</h1>
-      <p>Manage your professional portfolio.</p>
+            <div className="dashboard-title">
+              <div>
+                <span className="auth-tag">PROJECT MANAGEMENT</span>
+                <h1>My Projects</h1>
+                <p>Manage your professional portfolio.</p>
 
-      <Link to="/consultant-portfolio" className="dashboard-edit-btn">
-        Manage Portfolio
-      </Link>
-    </div>
-  </div>
-)}
+                <Link
+                  to="/consultant-portfolio"
+                  className="dashboard-edit-btn"
+                >
+                  Manage Portfolio
+                </Link>
+              </div>
+            </div>
+          )}
 
           {activeTab === "settings" && (
             <div className="dashboard-title">
