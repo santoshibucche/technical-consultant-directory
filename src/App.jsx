@@ -1,12 +1,16 @@
 
 import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
+
+// Regular imports
 import LoginRegister from "./pages/LoginRegister";
 import ConsultantOnboarding from "./pages/ConsultantOnboarding";
 import ConsultantDashboard from "./pages/ConsultantDashboard";
 import ConsultantPortfolio from "./pages/ConsultantPortfolio";
 import ClientDashboard from "./pages/ClientDashboard";
+import CategoryHierarchy from "./pages/CategoryHierarchy";
 
+// Lazy-loaded pages
 const Home = lazy(() => import("./pages/Home"));
 const Consultants = lazy(() => import("./pages/Consultants"));
 const ConsultantProfile = lazy(() => import("./pages/ConsultantProfile"));
@@ -23,12 +27,12 @@ function App() {
       }
     >
       <Routes>
+        {/* Home */}
         <Route path="/" element={<Home />} />
+
+        {/* Consultant Pages */}
         <Route path="/consultants" element={<Consultants />} />
         <Route path="/consultant/:id" element={<ConsultantProfile />} />
-        <Route path="/membership" element={<MembershipPlans />} />
-        <Route path="/contact" element={<ContactUs />} />
-        <Route path="/auth" element={<LoginRegister />} />
         <Route
           path="/consultant-onboarding"
           element={<ConsultantOnboarding />}
@@ -41,8 +45,15 @@ function App() {
           path="/consultant-portfolio"
           element={<ConsultantPortfolio />}
         />
+
+        {/* Client Pages */}
         <Route path="/client-dashboard" element={<ClientDashboard />} />
 
+        {/* Other Pages */}
+        <Route path="/membership" element={<MembershipPlans />} />
+        <Route path="/contact" element={<ContactUs />} />
+        <Route path="/auth" element={<LoginRegister />} />
+        <Route path="/categories" element={<CategoryHierarchy />} />
       </Routes>
     </Suspense>
   );

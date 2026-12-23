@@ -94,6 +94,27 @@ function ConsultantDashboard() {
     (completedFields / profileFields.length) * 100
   );
 
+  const missingFields = profileFields.filter(
+  (field) => String(profile[field]).trim() === ""
+);
+
+const fieldLabels = {
+  fullName: "Full Name",
+  professionalTitle: "Professional Title",
+  email: "Email Address",
+  location: "Location",
+  technicalSkills: "Technical Skills",
+  programmingLanguages: "Programming Languages",
+  spokenLanguages: "Languages Spoken",
+  experience: "Experience",
+  summary: "Professional Summary",
+  hourlyRate: "Hourly Rate",
+  github: "GitHub URL",
+  linkedin: "LinkedIn URL",
+  workingHours: "Working Hours",
+  timezone: "Timezone",
+};
+
   const menuItems = [
     { id: "overview", label: "Overview", icon: LayoutDashboard },
     { id: "profile", label: "My Profile", icon: UserRound },
@@ -181,29 +202,54 @@ function ConsultantDashboard() {
                 </div>
               </div>
 
-              <div className="dashboard-content-card">
-                <div className="dashboard-card-heading">
-                  <div>
-                    <h2>Profile Completion</h2>
-                    <p>Keep your profile updated to help clients find you.</p>
-                  </div>
-                  <strong>{completion}%</strong>
-                </div>
+             
+<div className="dashboard-content-card">
+  <div className="dashboard-card-heading">
+    <div>
+      <h2>Profile Completion</h2>
+      <p>Keep your profile updated to help clients find you.</p>
+    </div>
+    <strong>{completion}%</strong>
+  </div>
 
-                <div className="progress-track">
-                  <div
-                    className="progress-fill"
-                    style={{ width: `${completion}%` }}
-                  />
-                </div>
+  <div className="progress-track">
+    <div
+      className="progress-fill"
+      style={{ width: `${completion}%` }}
+    />
+  </div>
 
-                <button
-                  className="dashboard-text-btn"
-                  onClick={() => setActiveTab("profile")}
-                >
-                  Complete your profile <ExternalLink size={15} />
-                </button>
-              </div>
+  <button
+    className="dashboard-text-btn"
+    onClick={() => setActiveTab("profile")}
+  >
+    Complete your profile <ExternalLink size={15} />
+  </button>
+
+  {/* Profile Checklist */}
+  <div className="profile-missing-fields">
+    <h3>Profile Checklist</h3>
+
+    {missingFields.length === 0 ? (
+      <p className="profile-complete-message">
+        All profile details are completed!
+      </p>
+    ) : (
+      <>
+        <p>
+          You still have {missingFields.length} fields to complete.
+        </p>
+
+        <ul>
+          {missingFields.map((field) => (
+            <li key={field}>{fieldLabels[field]}</li>
+          ))}
+        </ul>
+      </>
+    )}
+  </div>
+</div>
+
 
               <div className="dashboard-content-card">
                 <h2>Professional Information</h2>
@@ -215,6 +261,14 @@ function ConsultantDashboard() {
                   <p><strong>Languages:</strong> {profile.spokenLanguages}</p>
                 </div>
               </div>
+              <div className="dashboard-content-card">
+  <h2>Technical Expertise</h2>
+  <p>Select categories that match your professional skills.</p>
+
+  <Link to="/categories" className="dashboard-edit-btn">
+    Manage Categories
+  </Link>
+</div>
             </>
           )}
 
