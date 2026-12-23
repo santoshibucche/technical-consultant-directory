@@ -86,16 +86,30 @@ function ConsultantDashboard() {
     "timezone",
   ];
 
-  const completedFields = profileFields.filter(
-    (field) => String(profile[field]).trim() !== ""
-  ).length;
+ const isFieldComplete = (field) => {
+  const value = String(profile[field] ?? "").trim();
 
-  const completion = Math.round(
-    (completedFields / profileFields.length) * 100
-  );
+  if (!value) return false;
 
-  const missingFields = profileFields.filter(
-  (field) => String(profile[field]).trim() === ""
+  if (field === "github") {
+    return /^https:\/\/github\.com\/[^/]+\/?$/.test(value);
+  }
+
+  if (field === "linkedin") {
+    return /^https:\/\/www\.linkedin\.com\/in\/[^/]+\/?$/.test(value);
+  }
+
+  return true;
+};
+
+const completedFields = profileFields.filter(isFieldComplete).length;
+
+const completion = Math.round(
+  (completedFields / profileFields.length) * 100
+);
+
+const missingFields = profileFields.filter(
+  (field) => !isFieldComplete(field)
 );
 
 const fieldLabels = {

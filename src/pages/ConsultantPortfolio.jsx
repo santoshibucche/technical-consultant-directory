@@ -12,8 +12,17 @@ import {
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 
+const STORAGE_KEY = "consultantProjects_1";
+
 function ConsultantPortfolio() {
-  const [projects, setProjects] = useState([]);
+  const [projects, setProjects] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    } catch {
+      return [];
+    }
+  });
+
   const [showForm, setShowForm] = useState(false);
 
   const [projectData, setProjectData] = useState({
@@ -46,7 +55,10 @@ function ConsultantPortfolio() {
         .filter(Boolean),
     };
 
-    setProjects((prev) => [...prev, newProject]);
+    const updatedProjects = [...projects, newProject];
+
+    setProjects(updatedProjects);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedProjects));
 
     setProjectData({
       title: "",
@@ -61,7 +73,12 @@ function ConsultantPortfolio() {
   };
 
   const deleteProject = (id) => {
-    setProjects((prev) => prev.filter((project) => project.id !== id));
+    const updatedProjects = projects.filter(
+      (project) => project.id !== id
+    );
+
+    setProjects(updatedProjects);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedProjects));
   };
 
   return (
@@ -78,9 +95,7 @@ function ConsultantPortfolio() {
             <div>
               <span className="auth-tag">PORTFOLIO MANAGEMENT</span>
               <h1>My Projects</h1>
-              <p>
-                Showcase your work, technical expertise and completed projects.
-              </p>
+              <p>Showcase your work, technical expertise and completed projects.</p>
             </div>
 
             <button
@@ -162,7 +177,7 @@ function ConsultantPortfolio() {
                   name="implementation"
                   value={projectData.implementation}
                   onChange={handleChange}
-                  placeholder="Explain how you developed this project and the features you implemented..."
+                  placeholder="Explain how you developed this project..."
                   rows="4"
                 />
               </div>
@@ -184,9 +199,7 @@ function ConsultantPortfolio() {
             <div className="portfolio-empty">
               <BriefcaseBusiness size={42} />
               <h3>No projects added yet</h3>
-              <p>
-                Start building your portfolio by adding your first project.
-              </p>
+              <p>Start building your portfolio by adding your first project.</p>
               <button onClick={() => setShowForm(true)}>
                 <Plus size={17} /> Add Your First Project
               </button>
