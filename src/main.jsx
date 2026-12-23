@@ -9,7 +9,7 @@ import "./App.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <BrowserRouter basename="/technical-consultant-directory">
+    <BrowserRouter>
       <App />
     </BrowserRouter>
   </React.StrictMode>
