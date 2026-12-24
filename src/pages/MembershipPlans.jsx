@@ -9,55 +9,106 @@ import {
   BriefcaseBusiness,
   ArrowRight,
   Star,
+  ShieldCheck,
+  Award,
+  Building2,
 } from "lucide-react";
+
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import "./MembershipPlans.css";
 
 const consultantPlans = [
   {
-    name: "Free",
-    price: "0",
-    description: "Start building your consulting profile.",
+    id: "standard",
+    name: "Standard Member",
+    badge: "Standard",
+    price: 0,
+    yearlyPrice: 0,
+    description: "Start your consulting journey.",
     icon: BriefcaseBusiness,
+    projects: "0 completed projects",
     features: [
-      "Create consultant profile",
+      "Create professional profile",
+      "Edit consultant profile",
       "Appear in consultant directory",
-      "Add up to 3 portfolio projects",
-      "Basic profile visibility",
-      "Receive client inquiries",
+      "Add portfolio projects",
+      "Consultant dashboard access",
+      "Initial homepage featuring",
+      "$25 per client lead",
     ],
-    unavailable: ["Featured profile listing", "Advanced profile analytics"],
+    unavailable: [
+      "Direct messaging",
+      "Priority search placement",
+      "Unlimited lead access",
+    ],
     popular: false,
   },
   {
-    name: "Professional",
-    price: "19",
-    description: "Grow your visibility and attract more clients.",
-    icon: Zap,
+    id: "verified",
+    name: "Verified Consultant",
+    badge: "Verified",
+    price: 29,
+    yearlyPrice: 290,
+    description: "Build trust and improve your visibility.",
+    icon: ShieldCheck,
+    projects: "1–5 completed projects",
     features: [
-      "Everything in Free",
-      "Unlimited portfolio projects",
-      "Featured consultant listing",
-      "Priority profile visibility",
-      "Advanced profile analytics",
-      "Priority support",
+      "Everything in Standard",
+      "Verified membership badge",
+      "Higher search placement",
+      "Higher Get Matched placement",
+      "$5 per client lead",
+      "Paid membership benefits",
     ],
-    unavailable: [],
+    unavailable: [
+      "Direct messaging",
+      "Unlimited lead access",
+    ],
+    popular: false,
+  },
+  {
+    id: "premium",
+    name: "Premium Consultant",
+    badge: "Premium",
+    price: 59,
+    yearlyPrice: 590,
+    description: "Get premium visibility and client access.",
+    icon: Crown,
+    projects: "6–25 completed projects",
+    features: [
+      "Everything in Verified",
+      "Premium membership badge",
+      "Priority search placement",
+      "Direct client messaging",
+      "Premium Get Matched placement",
+      "$5 per client lead",
+    ],
+    unavailable: [
+      "Unlimited lead access",
+      "Free homepage featuring",
+    ],
     popular: true,
   },
   {
-    name: "Premium",
-    price: "39",
-    description: "Get maximum exposure and professional growth.",
-    icon: Crown,
+    id: "exclusive",
+    name: "Exclusive Partner",
+    badge: "Exclusive Partner",
+    price: 149,
+    yearlyPrice: 1490,
+    description: "Unlock the highest membership benefits.",
+    icon: Award,
+    projects: "26 or more completed projects",
     features: [
-      "Everything in Professional",
-      "Premium profile badge",
-      "Top directory placement",
-      "Unlimited client inquiries",
-      "Enhanced profile customization",
-      "Dedicated support",
+      "Everything in Premium",
+      "Exclusive Partner badge",
+      "Highest search placement",
+      "Highest Get Matched placement",
+      "Chatbot recommendations",
+      "Direct client messaging",
+      "Unlimited client lead access",
+      "No per-lead viewing charges",
+      "Free homepage featuring",
     ],
     unavailable: [],
     popular: false,
@@ -66,48 +117,72 @@ const consultantPlans = [
 
 const clientPlans = [
   {
-    name: "Starter",
-    price: "0",
-    description: "Find consultants for your projects.",
+    id: "client-free",
+    name: "Client Free",
+    badge: "Client",
+    price: 0,
+    yearlyPrice: null,
+    description: "Start discovering professional consultants.",
     icon: BriefcaseBusiness,
     features: [
       "Browse consultant directory",
-      "View consultant profiles",
-      "Post up to 2 projects",
-      "Basic consultant search",
-      "Contact consultants",
+      "View public consultant profiles",
+      "Basic consultant discovery",
     ],
-    unavailable: ["Priority support", "Advanced consultant filtering"],
+    unavailable: [
+      "Premium business features",
+      "Enterprise support",
+    ],
     popular: false,
   },
   {
-    name: "Business",
-    price: "29",
-    description: "Manage projects and find the right expertise.",
+    id: "client-verified",
+    name: "Client Verified",
+    badge: "Verified Client",
+    price: 9,
+    yearlyPrice: null,
+    description: "Get started with a verified client account.",
+    icon: ShieldCheck,
+    features: [
+      "Everything in Client Free",
+      "Verified Client membership badge",
+      "Paid client membership",
+    ],
+    unavailable: [
+      "Enterprise support",
+    ],
+    popular: false,
+  },
+  {
+    id: "client-business",
+    name: "Client Business",
+    badge: "Business Client",
+    price: 29,
+    yearlyPrice: null,
+    description: "Support your growing business needs.",
     icon: Zap,
     features: [
-      "Everything in Starter",
-      "Post up to 10 projects",
-      "Advanced consultant filtering",
-      "Manage project inquiries",
-      "Priority support",
-      "Booking management",
+      "Everything in Client Verified",
+      "Business Client membership badge",
+      "Business membership level",
     ],
-    unavailable: [],
+    unavailable: [
+      "Enterprise support",
+    ],
     popular: true,
   },
   {
-    name: "Enterprise",
-    price: "79",
-    description: "A complete solution for growing businesses.",
-    icon: Crown,
+    id: "client-enterprise",
+    name: "Client Enterprise",
+    badge: "Enterprise Client",
+    price: 79,
+    yearlyPrice: null,
+    description: "For businesses requiring enterprise-level access.",
+    icon: Building2,
     features: [
-      "Everything in Business",
-      "Unlimited project postings",
-      "Advanced project management",
-      "Priority consultant matching",
-      "Dedicated account support",
-      "Custom business solutions",
+      "Everything in Client Business",
+      "Enterprise Client membership badge",
+      "Highest client membership level",
     ],
     unavailable: [],
     popular: false,
@@ -116,9 +191,23 @@ const clientPlans = [
 
 function MembershipPlans() {
   const [accountType, setAccountType] = useState("consultant");
+  const [billing, setBilling] = useState("monthly");
 
   const plans =
-    accountType === "consultant" ? consultantPlans : clientPlans;
+    accountType === "consultant"
+      ? consultantPlans
+      : clientPlans;
+
+  const formatPrice = (plan) => {
+    if (billing === "yearly") {
+      if (plan.yearlyPrice === null) return "Contact Us";
+      return plan.yearlyPrice === 0 ? "Free" : `$${plan.yearlyPrice}`;
+    }
+
+    return plan.price === 0 ? "Free" : `$${plan.price}`;
+  };
+
+  const period = billing === "yearly" ? "/ year" : "/ month";
 
   return (
     <>
@@ -136,24 +225,44 @@ function MembershipPlans() {
           </h1>
 
           <p>
-            Choose a membership that matches your goals. Whether you are
-            a consultant growing your career or a business finding talent,
-            we have a plan for you.
+            Choose the membership that matches your goals.
+            Explore all eight Tech Connect membership plans.
           </p>
 
           <div className="membership-switch">
             <button
-              className={accountType === "consultant" ? "selected" : ""}
+              className={
+                accountType === "consultant" ? "selected" : ""
+              }
               onClick={() => setAccountType("consultant")}
             >
               For Consultants
             </button>
 
             <button
-              className={accountType === "client" ? "selected" : ""}
+              className={
+                accountType === "client" ? "selected" : ""
+              }
               onClick={() => setAccountType("client")}
             >
               For Clients
+            </button>
+          </div>
+
+          <div className="membership-billing-switch">
+            <button
+              className={billing === "monthly" ? "selected" : ""}
+              onClick={() => setBilling("monthly")}
+            >
+              Monthly
+            </button>
+
+            <button
+              className={billing === "yearly" ? "selected" : ""}
+              onClick={() => setBilling("yearly")}
+            >
+              Yearly
+              <span>Save 2 months</span>
             </button>
           </div>
         </section>
@@ -162,10 +271,15 @@ function MembershipPlans() {
           <div className="membership-plans-heading">
             <h2>
               {accountType === "consultant"
-                ? "Grow your consulting career"
-                : "Find the expertise you need"}
+                ? "Consultant Membership Plans"
+                : "Client Membership Plans"}
             </h2>
-            <p>Simple pricing. Powerful opportunities.</p>
+
+            <p>
+              {accountType === "consultant"
+                ? "Choose your level of professional growth."
+                : "Choose the right membership for your business."}
+            </p>
           </div>
 
           <div className="membership-grid">
@@ -177,7 +291,7 @@ function MembershipPlans() {
                   className={`membership-card ${
                     plan.popular ? "popular-plan" : ""
                   }`}
-                  key={plan.name}
+                  key={plan.id}
                 >
                   {plan.popular && (
                     <div className="popular-label">
@@ -190,16 +304,36 @@ function MembershipPlans() {
                     <Icon size={23} />
                   </div>
 
+                  <div className={`membership-badge membership-badge-${plan.id}`}>
+                    {plan.badge}
+                  </div>
+
                   <h3>{plan.name}</h3>
+
                   <p className="membership-description">
                     {plan.description}
                   </p>
 
                   <div className="membership-price">
-                    <span>$</span>
-                    <strong>{plan.price}</strong>
-                    <small>/ month</small>
+                    <strong>{formatPrice(plan)}</strong>
+
+                    {formatPrice(plan) !== "Free" &&
+                      formatPrice(plan) !== "Contact Us" && (
+                        <small>{period}</small>
+                      )}
                   </div>
+
+                  {plan.projects && (
+                    <p className="membership-project-rule">
+                      {plan.projects}
+                    </p>
+                  )}
+
+                  {formatPrice(plan) === "Contact Us" && (
+                    <p className="membership-project-rule">
+                      Annual pricing to be confirmed
+                    </p>
+                  )}
 
                   <Link
                     to="/auth"
@@ -235,11 +369,82 @@ function MembershipPlans() {
           </div>
         </section>
 
+        {accountType === "consultant" && (
+          <section className="membership-addon">
+            <h2>Homepage Featuring Add-on</h2>
+            <p>
+              Any consultant membership can purchase additional
+              homepage featuring for $50 per month.
+            </p>
+            <strong>$50 / month</strong>
+          </section>
+        )}
+
+        <section className="membership-comparison">
+          <div className="membership-plans-heading">
+            <h2>Membership Comparison</h2>
+            <p>Compare the main benefits of each membership.</p>
+          </div>
+
+          <div className="membership-table-wrapper">
+            <table className="membership-table">
+              <thead>
+                <tr>
+                  <th>Membership</th>
+                  <th>Price</th>
+                  <th>Badge</th>
+                  {accountType === "consultant" && (
+                    <>
+                      <th>Completed Projects</th>
+                      <th>Lead Charge</th>
+                      <th>Direct Messaging</th>
+                    </>
+                  )}
+                </tr>
+              </thead>
+
+              <tbody>
+                {plans.map((plan) => (
+                  <tr key={plan.id}>
+                    <td>{plan.name}</td>
+                    <td>{formatPrice(plan)}</td>
+                    <td>
+                      <span className={`membership-badge membership-badge-${plan.id}`}>
+                        {plan.badge}
+                      </span>
+                    </td>
+
+                    {accountType === "consultant" && (
+                      <>
+                        <td>{plan.projects}</td>
+                        <td>
+                          {plan.id === "standard"
+                            ? "$25"
+                            : plan.id === "exclusive"
+                              ? "Free"
+                              : "$5"}
+                        </td>
+                        <td>
+                          {plan.id === "premium" ||
+                          plan.id === "exclusive"
+                            ? "Allowed"
+                            : "Not allowed"}
+                        </td>
+                      </>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         <section className="membership-bottom">
           <div>
             <h2>Not sure which plan to choose?</h2>
             <p>
-              Start with a free account and upgrade whenever you are ready.
+              Start with the appropriate membership and explore
+              your upgrade options.
             </p>
           </div>
 

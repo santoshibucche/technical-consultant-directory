@@ -10,6 +10,9 @@ import {
   Plus,
   Trash2,
   LogOut,
+  CheckCircle,
+  XCircle,
+  Clock,
 } from "lucide-react";
 
 import Header from "../components/Header";
@@ -17,6 +20,7 @@ import Footer from "../components/Footer";
 
 const CLIENT_KEY = "clientCompany";
 const PROJECT_KEY = "clientProjects";
+const CONSULTANT_PROJECT_KEY = "consultantProjects_1";
 
 const defaultCompany = {
   name: "Tech Solutions",
@@ -50,6 +54,16 @@ function ClientDashboard() {
     }
   });
 
+  const [consultantProjects, setConsultantProjects] = useState(() => {
+    try {
+      return JSON.parse(
+        localStorage.getItem(CONSULTANT_PROJECT_KEY) || "[]"
+      );
+    } catch {
+      return [];
+    }
+  });
+
   const [project, setProject] = useState({
     title: "",
     category: "",
@@ -64,6 +78,22 @@ function ClientDashboard() {
     { id: "bookings", label: "Bookings", icon: CalendarDays },
     { id: "settings", label: "Settings", icon: Settings },
   ];
+
+  const saveClientProjects = (updatedProjects) => {
+    setProjects(updatedProjects);
+    localStorage.setItem(
+      PROJECT_KEY,
+      JSON.stringify(updatedProjects)
+    );
+  };
+
+  const saveConsultantProjects = (updatedProjects) => {
+    setConsultantProjects(updatedProjects);
+    localStorage.setItem(
+      CONSULTANT_PROJECT_KEY,
+      JSON.stringify(updatedProjects)
+    );
+  };
 
   const handleCompanyChange = (e) => {
     setCompany((prev) => ({
@@ -96,10 +126,7 @@ function ClientDashboard() {
       createdAt: new Date().toISOString(),
     };
 
-    const updatedProjects = [...projects, newProject];
-
-    setProjects(updatedProjects);
-    localStorage.setItem(PROJECT_KEY, JSON.stringify(updatedProjects));
+    saveClientProjects([...projects, newProject]);
 
     setProject({
       title: "",
@@ -113,13 +140,94 @@ function ClientDashboard() {
   };
 
   const deleteProject = (id) => {
-    const updatedProjects = projects.filter(
-      (item) => item.id !== id
+    const linkedConsultantProjects = consultantProjects.filter(
+      (item) => item.clientProjectId === id
     );
 
-    setProjects(updatedProjects);
-    localStorage.setItem(PROJECT_KEY, JSON.stringify(updatedProjects));
+    if (linkedConsultantProjects.length > 0) {
+      alert(
+        "This project is assigned to a consultant. You cannot delete it."
+      );
+      return;
+    }
+
+    saveClientProjects(
+      projects.filter((item) => item.id !== id)
+    );
   };
+
+  // Client confirms consultant's completion request
+  const confirmCompletion = (consultantProjectId) => {
+    const updatedConsultantProjects = consultantProjects.map((item) =>
+      item.id === consultantProjectId
+        ? {
+            ...item,
+            status: "Awaiting Admin Approval",
+            clientConfirmedAt: new Date().toISOString(),
+          }
+        : item
+    );
+
+    saveConsultantProjects(updatedConsultantProjects);
+
+    const selectedProject = consultantProjects.find(
+      (item) => item.id === consultantProjectId
+    );
+
+    const updatedClientProjects = projects.map((item) =>
+      item.id === selectedProject?.clientProjectId
+        ? {
+            ...item,
+            status: "Awaiting Admin Approval",
+          }
+        : item
+    );
+
+    saveClientProjects(updatedClientProjects);
+
+    alert("Completion confirmed! Waiting for admin approval.");
+  };
+
+  // Client rejects consultant's completion request
+  const rejectCompletion = (consultantProjectId) => {
+    const updatedConsultantProjects = consultantProjects.map((item) =>
+      item.id === consultantProjectId
+        ? {
+            ...item,
+            status: "In Progress",
+            completionRequestedAt: null,
+            clientConfirmedAt: null,
+          }
+        : item
+    );
+
+    saveConsultantProjects(updatedConsultantProjects);
+
+    const selectedProject = consultantProjects.find(
+      (item) => item.id === consultantProjectId
+    );
+
+    const updatedClientProjects = projects.map((item) =>
+      item.id === selectedProject?.clientProjectId
+        ? {
+            ...item,
+            status: "In Progress",
+          }
+        : item
+    );
+
+    saveClientProjects(updatedClientProjects);
+
+    alert("Completion request rejected.");
+  };
+
+  const completionRequests = consultantProjects.filter(
+    (item) =>
+      item.status === "Awaiting Client Confirmation" &&
+      projects.some(
+        (clientProject) => clientProject.id === item.clientProjectId
+      )
+  );
 
   return (
     <>
@@ -131,6 +239,7 @@ function ClientDashboard() {
             <div className="client-avatar">
               {(company.name || "C").charAt(0).toUpperCase()}
             </div>
+
             <div>
               <h3>{company.name}</h3>
               <p>Client Account</p>
@@ -152,6 +261,13 @@ function ClientDashboard() {
                 >
                   <Icon size={19} />
                   {item.label}
+
+                  {item.id === "projects" &&
+                    completionRequests.length > 0 && (
+                      <span className="client-notification-count">
+                        {completionRequests.length}
+                      </span>
+                    )}
                 </button>
               );
             })}
@@ -197,8 +313,8 @@ function ClientDashboard() {
                 </div>
 
                 <div className="client-stat-card">
-                  <span>Bookings</span>
-                  <h2>0</h2>
+                  <span>Completion Requests</span>
+                  <h2>{completionRequests.length}</h2>
                 </div>
               </div>
 
@@ -299,6 +415,55 @@ function ClientDashboard() {
                   {showForm ? "Close Form" : "Post a Project"}
                 </button>
               </div>
+
+              {completionRequests.length > 0 && (
+                <div className="client-content-card">
+                  <span className="auth-tag">ACTION REQUIRED</span>
+                  <h2>Project Completion Requests</h2>
+                  <p>
+                    Review the consultant's work and confirm whether the
+                    project has been completed.
+                  </p>
+
+                  {completionRequests.map((item) => (
+                    <div
+                      className="client-completion-request"
+                      key={item.id}
+                    >
+                      <div>
+                        <h3>{item.title}</h3>
+                        <p>
+                          Client Project: {item.clientProjectTitle}
+                        </p>
+                        <span className="client-status">
+                          <Clock size={14} />
+                          Awaiting Your Confirmation
+                        </span>
+                      </div>
+
+                      <div className="client-completion-actions">
+                        <button
+                          type="button"
+                          className="client-confirm-btn"
+                          onClick={() => confirmCompletion(item.id)}
+                        >
+                          <CheckCircle size={16} />
+                          Confirm Completion
+                        </button>
+
+                        <button
+                          type="button"
+                          className="client-reject-btn"
+                          onClick={() => rejectCompletion(item.id)}
+                        >
+                          <XCircle size={16} />
+                          Reject
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {showForm && (
                 <form

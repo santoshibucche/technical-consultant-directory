@@ -7,32 +7,63 @@ import {
   ExternalLink,
   ArrowLeft,
   BriefcaseBusiness,
+  CheckCircle,
+  Clock,
+  Send,
 } from "lucide-react";
 
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 
 const STORAGE_KEY = "consultantProjects_1";
+const CLIENT_PROJECT_KEY = "clientProjects";
+
+const initialProjectData = {
+  title: "",
+  description: "",
+  technologies: "",
+  image: "",
+  projectLink: "",
+  implementation: "",
+  clientProjectId: "",
+};
 
 function ConsultantPortfolio() {
   const [projects, setProjects] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      const saved = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) || "[]"
+      );
+
+      return saved.map((project) => ({
+        ...project,
+        status: project.status || "In Progress",
+      }));
+    } catch {
+      return [];
+    }
+  });
+
+  const [clientProjects] = useState(() => {
+    try {
+      return JSON.parse(
+        localStorage.getItem(CLIENT_PROJECT_KEY) || "[]"
+      );
     } catch {
       return [];
     }
   });
 
   const [showForm, setShowForm] = useState(false);
+  const [projectData, setProjectData] = useState(initialProjectData);
 
-  const [projectData, setProjectData] = useState({
-    title: "",
-    description: "",
-    technologies: "",
-    image: "",
-    projectLink: "",
-    implementation: "",
-  });
+  const saveProjects = (updatedProjects) => {
+    setProjects(updatedProjects);
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(updatedProjects)
+    );
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -46,29 +77,31 @@ function ConsultantPortfolio() {
   const handleSubmit = (e) => {
     e.preventDefault();
 
+    const selectedClientProject = clientProjects.find(
+      (item) => String(item.id) === projectData.clientProjectId
+    );
+
+    if (!selectedClientProject) {
+      alert("Please select a valid client project.");
+      return;
+    }
+
     const newProject = {
       ...projectData,
       id: Date.now(),
+      clientProjectId: selectedClientProject.id,
+      clientProjectTitle: selectedClientProject.title,
       technologies: projectData.technologies
         .split(",")
         .map((tech) => tech.trim())
         .filter(Boolean),
+      status: "In Progress",
+      createdAt: new Date().toISOString(),
     };
 
-    const updatedProjects = [...projects, newProject];
+    saveProjects([...projects, newProject]);
 
-    setProjects(updatedProjects);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedProjects));
-
-    setProjectData({
-      title: "",
-      description: "",
-      technologies: "",
-      image: "",
-      projectLink: "",
-      implementation: "",
-    });
-
+    setProjectData(initialProjectData);
     setShowForm(false);
   };
 
@@ -77,8 +110,39 @@ function ConsultantPortfolio() {
       (project) => project.id !== id
     );
 
-    setProjects(updatedProjects);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedProjects));
+    saveProjects(updatedProjects);
+  };
+
+  const requestCompletion = (id) => {
+    const updatedProjects = projects.map((project) =>
+      project.id === id
+        ? {
+            ...project,
+            status: "Awaiting Client Confirmation",
+            completionRequestedAt: new Date().toISOString(),
+          }
+        : project
+    );
+
+    saveProjects(updatedProjects);
+    alert("Completion request sent to the client!");
+  };
+
+  const completedProjects = projects.filter(
+    (project) => project.status === "Completed"
+  ).length;
+
+  const getStatusClass = (status) => {
+    switch (status) {
+      case "Completed":
+        return "completed";
+      case "Awaiting Client Confirmation":
+        return "client-pending";
+      case "Awaiting Admin Approval":
+        return "admin-pending";
+      default:
+        return "in-progress";
+    }
   };
 
   return (
@@ -95,16 +159,37 @@ function ConsultantPortfolio() {
             <div>
               <span className="auth-tag">PORTFOLIO MANAGEMENT</span>
               <h1>My Projects</h1>
-              <p>Showcase your work, technical expertise and completed projects.</p>
+              <p>
+                Showcase your work, technical expertise and completed projects.
+              </p>
             </div>
 
             <button
               className="portfolio-add-btn"
               onClick={() => setShowForm(!showForm)}
+              type="button"
             >
               <Plus size={18} />
               {showForm ? "Close Form" : "Add New Project"}
             </button>
+          </div>
+
+          <div className="portfolio-stats">
+            <div className="portfolio-stat-card">
+              <BriefcaseBusiness size={22} />
+              <div>
+                <h3>{projects.length}</h3>
+                <p>Total Projects</p>
+              </div>
+            </div>
+
+            <div className="portfolio-stat-card">
+              <CheckCircle size={22} />
+              <div>
+                <h3>{completedProjects}</h3>
+                <p>Approved Completed Projects</p>
+              </div>
+            </div>
           </div>
 
           {showForm && (
@@ -122,6 +207,31 @@ function ConsultantPortfolio() {
                     placeholder="e.g. E-commerce Website"
                     required
                   />
+                </div>
+
+                <div className="portfolio-field">
+                  <label>Assign Client Project *</label>
+                  <select
+                    name="clientProjectId"
+                    value={projectData.clientProjectId}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="">Select Client Project</option>
+
+                    {clientProjects.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.title} - {item.category}
+                      </option>
+                    ))}
+                  </select>
+
+                  {clientProjects.length === 0 && (
+                    <small>
+                      No client projects available. Post a project from
+                      the Client Dashboard first.
+                    </small>
+                  )}
                 </div>
 
                 <div className="portfolio-field">
@@ -182,7 +292,11 @@ function ConsultantPortfolio() {
                 />
               </div>
 
-              <button type="submit" className="portfolio-submit-btn">
+              <button
+                type="submit"
+                className="portfolio-submit-btn"
+                disabled={clientProjects.length === 0}
+              >
                 <Plus size={18} /> Save Project
               </button>
             </form>
@@ -199,15 +313,23 @@ function ConsultantPortfolio() {
             <div className="portfolio-empty">
               <BriefcaseBusiness size={42} />
               <h3>No projects added yet</h3>
-              <p>Start building your portfolio by adding your first project.</p>
-              <button onClick={() => setShowForm(true)}>
+              <p>
+                Start building your portfolio by adding your first project.
+              </p>
+              <button
+                onClick={() => setShowForm(true)}
+                type="button"
+              >
                 <Plus size={17} /> Add Your First Project
               </button>
             </div>
           ) : (
             <div className="portfolio-grid">
               {projects.map((project) => (
-                <article className="portfolio-project-card" key={project.id}>
+                <article
+                  className="portfolio-project-card"
+                  key={project.id}
+                >
                   {project.image ? (
                     <img
                       src={project.image}
@@ -234,10 +356,31 @@ function ConsultantPortfolio() {
                       </button>
                     </div>
 
+                    <p>
+                      <strong>Client Project:</strong>{" "}
+                      {project.clientProjectTitle || "Not assigned"}
+                    </p>
+
+                    <div
+                      className={`portfolio-status ${getStatusClass(
+                        project.status
+                      )}`}
+                    >
+                      {project.status === "Completed" ? (
+                        <CheckCircle size={15} />
+                      ) : (
+                        <Clock size={15} />
+                      )}
+                      {project.status}
+                    </div>
+
                     <p>{project.description}</p>
 
                     <div className="portfolio-technologies">
-                      {project.technologies.map((tech, index) => (
+                      {(Array.isArray(project.technologies)
+                        ? project.technologies
+                        : []
+                      ).map((tech, index) => (
                         <span key={index}>{tech}</span>
                       ))}
                     </div>
@@ -258,6 +401,35 @@ function ConsultantPortfolio() {
                       >
                         View Project <ExternalLink size={15} />
                       </a>
+                    )}
+
+                    {project.status === "In Progress" && (
+                      <button
+                        type="button"
+                        className="portfolio-completion-btn"
+                        onClick={() => requestCompletion(project.id)}
+                      >
+                        <Send size={16} />
+                        Request Completion
+                      </button>
+                    )}
+
+                    {project.status === "Awaiting Client Confirmation" && (
+                      <p className="portfolio-status-message">
+                        Completion request sent. Waiting for client confirmation.
+                      </p>
+                    )}
+
+                    {project.status === "Awaiting Admin Approval" && (
+                      <p className="portfolio-status-message">
+                        Client confirmed. Waiting for admin approval.
+                      </p>
+                    )}
+
+                    {project.status === "Completed" && (
+                      <p className="portfolio-status-message">
+                        This project has been approved as completed.
+                      </p>
                     )}
                   </div>
                 </article>

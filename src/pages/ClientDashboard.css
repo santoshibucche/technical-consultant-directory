@@ -1,0 +1,71 @@
+
+.client-notification-count {
+  margin-left: auto;
+  background: #e65b5b;
+  color: #fff;
+  border-radius: 50%;
+  min-width: 21px;
+  height: 21px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.client-completion-request {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid #e5edf1;
+  flex-wrap: wrap;
+}
+
+.client-completion-request h3 {
+  margin: 0 0 8px;
+  color: #16324f;
+}
+
+.client-completion-request p {
+  margin: 5px 0;
+  color: #71808d;
+}
+
+.client-completion-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.client-confirm-btn,
+.client-reject-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.client-confirm-btn {
+  background: #159a9c;
+  color: white;
+}
+
+.client-reject-btn {
+  background: #fff0f0;
+  color: #c43d3d;
+}
+
+.client-confirm-btn:hover {
+  background: #117f81;
+}
+
+.client-reject-btn:hover {
+  background: #ffe0e0;
+}

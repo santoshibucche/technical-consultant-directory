@@ -9,6 +9,7 @@ import ConsultantDashboard from "./pages/ConsultantDashboard";
 import ConsultantPortfolio from "./pages/ConsultantPortfolio";
 import ClientDashboard from "./pages/ClientDashboard";
 import CategoryHierarchy from "./pages/CategoryHierarchy";
+import MembershipManagement from "./pages/MembershipManagement";
 
 // Lazy-loaded pages
 const Home = lazy(() => import("./pages/Home"));
@@ -33,14 +34,17 @@ function App() {
         {/* Consultant Pages */}
         <Route path="/consultants" element={<Consultants />} />
         <Route path="/consultant/:id" element={<ConsultantProfile />} />
+
         <Route
           path="/consultant-onboarding"
           element={<ConsultantOnboarding />}
         />
+
         <Route
           path="/consultant-dashboard"
           element={<ConsultantDashboard />}
         />
+
         <Route
           path="/consultant-portfolio"
           element={<ConsultantPortfolio />}
@@ -49,8 +53,15 @@ function App() {
         {/* Client Pages */}
         <Route path="/client-dashboard" element={<ClientDashboard />} />
 
-        {/* Other Pages */}
+        {/* Membership Pages */}
         <Route path="/membership" element={<MembershipPlans />} />
+
+        <Route
+          path="/membership-management"
+          element={<MembershipManagement />}
+        />
+
+        {/* Other Pages */}
         <Route path="/contact" element={<ContactUs />} />
         <Route path="/auth" element={<LoginRegister />} />
         <Route path="/categories" element={<CategoryHierarchy />} />
