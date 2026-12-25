@@ -10,6 +10,9 @@ import ConsultantPortfolio from "./pages/ConsultantPortfolio";
 import ClientDashboard from "./pages/ClientDashboard";
 import CategoryHierarchy from "./pages/CategoryHierarchy";
 import MembershipManagement from "./pages/MembershipManagement";
+import MembershipTesting from "./pages/MembershipTesting";
+import AccessRestrictionTesting from "./pages/AccessRestrictionTesting";
+import UpgradeEmailPreview from "./pages/UpgradeEmailPreview";
 
 // Lazy-loaded pages
 const Home = lazy(() => import("./pages/Home"));
@@ -60,6 +63,18 @@ function App() {
           path="/membership-management"
           element={<MembershipManagement />}
         />
+        <Route
+  path="/membership-testing"
+  element={<MembershipTesting />}
+/>
+<Route
+  path="/access-restriction-testing"
+  element={<AccessRestrictionTesting />}
+/>
+<Route
+  path="/upgrade-email-preview"
+  element={<UpgradeEmailPreview />}
+/>
 
         {/* Other Pages */}
         <Route path="/contact" element={<ContactUs />} />

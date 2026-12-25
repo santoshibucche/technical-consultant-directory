@@ -69,6 +69,18 @@ function LoginRegister() {
     }
   };
 
+  // Safely read homepage consultants
+  const getHomepageConsultants = () => {
+    try {
+      const storedData = localStorage.getItem("homepageConsultants");
+      const parsedData = storedData ? JSON.parse(storedData) : [];
+
+      return Array.isArray(parsedData) ? parsedData : [];
+    } catch {
+      return [];
+    }
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -97,11 +109,12 @@ function LoginRegister() {
         fullName: formData.fullName.trim(),
         email: normalizedEmail,
         password: formData.password,
-        role: role,
+        role,
         companyName: formData.companyName,
         ...extraData,
       };
 
+      // Save new account
       const updatedAccounts = [...accounts, newAccount];
 
       localStorage.setItem(
@@ -109,6 +122,7 @@ function LoginRegister() {
         JSON.stringify(updatedAccounts)
       );
 
+      // Save current logged-in user
       localStorage.setItem(
         "techconnectCurrentUser",
         JSON.stringify({
@@ -120,31 +134,70 @@ function LoginRegister() {
         })
       );
 
-      // CONSULTANT REGISTRATION
+      // ================= CONSULTANT REGISTRATION =================
       if (role === "consultant") {
-        let profileData;
+        const registrationDate = new Date();
 
-        try {
-          profileData = JSON.parse(
-            localStorage.getItem("consultantProfile_1") || "{}"
-          );
-        } catch {
-          profileData = {};
-        }
+        // Complimentary featuring expires after one month
+        const featuringEndDate = new Date(registrationDate);
+        featuringEndDate.setMonth(
+          featuringEndDate.getMonth() + 1
+        );
+
+        const homepageConsultants = getHomepageConsultants();
+
+        const newHomepageConsultant = {
+          id: newAccount.id,
+          name: newAccount.fullName,
+          email: newAccount.email,
+          title: "Technical Consultant",
+          image: `https://ui-avatars.com/api/?name=${encodeURIComponent(
+            newAccount.fullName
+          )}&background=16324f&color=fff`,
+          location: [newAccount.city, newAccount.country]
+            .filter(Boolean)
+            .join(", "),
+          skills: [],
+          registeredAt: registrationDate.toISOString(),
+          featuringEndDate: featuringEndDate.toISOString(),
+          isComplimentaryFeatured: true,
+          paidFeaturedUntil: null,
+        };
+
+        homepageConsultants.push(newHomepageConsultant);
 
         localStorage.setItem(
-          "consultantProfile_1",
-          JSON.stringify({
-            ...profileData,
-            fullName: newAccount.fullName,
-            email: newAccount.email,
-          })
+          "homepageConsultants",
+          JSON.stringify(homepageConsultants)
         );
+
+        // Save consultant profile
+        const profileData = (() => {
+  try {
+    return JSON.parse(
+      localStorage.getItem("consultantProfile_1") || "{}"
+    );
+  } catch {
+    return {};
+  }
+})();
+
+localStorage.setItem(
+  "consultantProfile_1",
+  JSON.stringify({
+    ...profileData,
+    fullName: newAccount.fullName,
+    email: newAccount.email,
+    phone: newAccount.phone,
+    country: newAccount.country,
+    city: newAccount.city,
+  })
+);
 
         navigate("/consultant-onboarding");
       }
 
-      // CLIENT REGISTRATION
+      // ================= CLIENT REGISTRATION =================
       else {
         const companyData = {
           fullName: newAccount.fullName,

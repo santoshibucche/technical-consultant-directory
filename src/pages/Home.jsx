@@ -74,42 +74,6 @@ const categories = [
   },
 ];
 
-// Demo new consultants
-const newConsultants = [
-  {
-    id: 1,
-    name: "Alex Morgan",
-    role: "Full Stack Developer",
-    skills: ["React", "Node.js", "MongoDB"],
-    location: "New York, USA",
-    image: "https://i.pravatar.cc/150?img=12",
-  },
-  {
-    id: 2,
-    name: "Sarah Wilson",
-    role: "Cloud Consultant",
-    skills: ["AWS", "Azure", "DevOps"],
-    location: "London, UK",
-    image: "https://i.pravatar.cc/150?img=47",
-  },
-  {
-    id: 3,
-    name: "David Chen",
-    role: "Java Developer",
-    skills: ["Java", "Spring Boot", "MySQL"],
-    location: "Toronto, Canada",
-    image: "https://i.pravatar.cc/150?img=13",
-  },
-  {
-    id: 4,
-    name: "Emily Davis",
-    role: "UI/UX Designer",
-    skills: ["Figma", "UI Design", "Prototyping"],
-    location: "Sydney, Australia",
-    image: "https://i.pravatar.cc/150?img=44",
-  },
-];
-
 // Demo featured consultants
 const featuredConsultants = [
   {
@@ -196,6 +160,69 @@ function ConsultantCard({ consultant, featured = false }) {
 function Home() {
   const [search, setSearch] = useState("");
   const [location, setLocation] = useState("");
+
+  // Show active complimentary new members first.
+  // Expired registered members are excluded from the homepage showcase.
+  const newConsultants = useMemo(() => {
+    const registeredConsultants = (() => {
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem("homepageConsultants") || "[]"
+        );
+
+        return Array.isArray(saved) ? saved : [];
+      } catch (error) {
+        console.error("Unable to read homepage consultants:", error);
+        return [];
+      }
+    })();
+
+    const now = new Date();
+
+    const activeNewMembers = registeredConsultants
+      .filter((consultant) => {
+        if (consultant.isComplimentaryFeatured !== true) return false;
+        if (!consultant.featuringEndDate) return false;
+
+        const expiryDate = new Date(consultant.featuringEndDate);
+
+        return (
+          !Number.isNaN(expiryDate.getTime()) &&
+          expiryDate > now
+        );
+      })
+      .sort(
+        (a, b) =>
+          new Date(b.registeredAt || 0) -
+          new Date(a.registeredAt || 0)
+      );
+
+    // Do not show registered users again from the static demo directory,
+    // including users whose complimentary featuring has already expired.
+    const allRegisteredEmails = new Set(
+      registeredConsultants
+        .map((consultant) => consultant.email?.trim().toLowerCase())
+        .filter(Boolean)
+    );
+
+    const directoryConsultants = consultants.filter((consultant) => {
+      const email = consultant.email?.trim().toLowerCase();
+      return !email || !allRegisteredEmails.has(email);
+    });
+
+    // Avoid duplicate IDs in the rendered list.
+    const seenIds = new Set();
+    const uniqueConsultants = [...activeNewMembers, ...directoryConsultants].filter(
+      (consultant) => {
+        const id = String(consultant.id);
+        if (seenIds.has(id)) return false;
+        seenIds.add(id);
+        return true;
+      }
+    );
+
+    return uniqueConsultants.slice(0, 30);
+  }, []);
 
   // Search consultants using actual consultants.js data
   const filteredConsultants = useMemo(() => {
@@ -477,7 +504,7 @@ function Home() {
             </div>
 
             <div className="consultants-grid">
-              {newConsultants.map((consultant) => (
+              {newConsultants.slice(0, 4).map((consultant) => (
                 <ConsultantCard
                   key={consultant.id}
                   consultant={consultant}
