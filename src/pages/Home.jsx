@@ -1,5 +1,5 @@
 
-import { useState, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import {
   Search,
@@ -110,11 +110,41 @@ const featuredConsultants = [
   },
 ];
 
+function readHomepageConsultants() {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem("homepageConsultants") || "[]"
+    );
+
+    return Array.isArray(saved) ? saved : [];
+  } catch (error) {
+    console.error("Unable to read homepage consultants:", error);
+    return [];
+  }
+}
+
+function isActiveFeature(expiryDate) {
+  if (!expiryDate) return false;
+
+  const expiry = new Date(expiryDate).getTime();
+
+  return !Number.isNaN(expiry) && expiry > Date.now();
+}
+
 // Reusable consultant card
 function ConsultantCard({ consultant, featured = false }) {
-  const name = consultant.name;
-  const role = consultant.title || consultant.role;
-  const skills = consultant.skills || [];
+  const name = consultant.name || consultant.fullName || "Consultant";
+  const role =
+    consultant.title ||
+    consultant.professionalTitle ||
+    consultant.role ||
+    "Technical Consultant";
+
+  const skills = Array.isArray(consultant.skills)
+    ? consultant.skills
+    : typeof consultant.technicalSkills === "string"
+      ? consultant.technicalSkills.split(",").map((skill) => skill.trim())
+      : [];
 
   return (
     <article className="consultant-card">
@@ -126,7 +156,10 @@ function ConsultantCard({ consultant, featured = false }) {
 
       <div className="consultant-card-top">
         <img
-          src={consultant.image}
+          src={
+            consultant.image ||
+            `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}`
+          }
           alt={`Profile of ${name}`}
           className="consultant-image"
         />
@@ -141,11 +174,11 @@ function ConsultantCard({ consultant, featured = false }) {
 
       <div className="consultant-location">
         <MapPin size={15} />
-        {consultant.location}
+        {consultant.location || "Location not specified"}
       </div>
 
       <div className="consultant-skills">
-        {skills.map((skill, index) => (
+        {skills.filter(Boolean).slice(0, 5).map((skill, index) => (
           <span key={index}>{skill}</span>
         ))}
       </div>
@@ -161,70 +194,117 @@ function Home() {
   const [search, setSearch] = useState("");
   const [location, setLocation] = useState("");
 
-  // Show active complimentary new members first.
-  // Expired registered members are excluded from the homepage showcase.
-  const newConsultants = useMemo(() => {
-    const registeredConsultants = (() => {
-      try {
-        const saved = JSON.parse(
-          localStorage.getItem("homepageConsultants") || "[]"
-        );
+  const [registeredConsultants, setRegisteredConsultants] = useState(
+    readHomepageConsultants
+  );
 
-        return Array.isArray(saved) ? saved : [];
-      } catch (error) {
-        console.error("Unable to read homepage consultants:", error);
-        return [];
-      }
-    })();
+  // Refresh localStorage data when the browser tab becomes active again.
+// Refresh localStorage data when the browser tab becomes active again.
+useEffect(() => {
+  const refreshConsultants = () => {
+    setRegisteredConsultants(readHomepageConsultants());
+  };
 
-    const now = new Date();
+  window.addEventListener("focus", refreshConsultants);
+  window.addEventListener("storage", refreshConsultants);
 
-    const activeNewMembers = registeredConsultants
-      .filter((consultant) => {
-        if (consultant.isComplimentaryFeatured !== true) return false;
-        if (!consultant.featuringEndDate) return false;
+  // Refresh consultant expiry status every 60 seconds
+  const interval = window.setInterval(refreshConsultants, 60000);
 
-        const expiryDate = new Date(consultant.featuringEndDate);
+  return () => {
+    window.removeEventListener("focus", refreshConsultants);
+    window.removeEventListener("storage", refreshConsultants);
+    window.clearInterval(interval);
+  };
+}, []);
 
-        return (
-          !Number.isNaN(expiryDate.getTime()) &&
-          expiryDate > now
-        );
-      })
-      .sort(
-        (a, b) =>
-          new Date(b.registeredAt || 0) -
-          new Date(a.registeredAt || 0)
+// Complimentary featured new members
+const newConsultants = useMemo(() => {
+  const activeNewMembers = registeredConsultants
+    .filter((consultant) => {
+      return (
+        consultant.isComplimentaryFeatured === true &&
+        isActiveFeature(consultant.featuringEndDate)
       );
-
-    // Do not show registered users again from the static demo directory,
-    // including users whose complimentary featuring has already expired.
-    const allRegisteredEmails = new Set(
-      registeredConsultants
-        .map((consultant) => consultant.email?.trim().toLowerCase())
-        .filter(Boolean)
+    })
+    .sort(
+      (a, b) =>
+        new Date(b.registeredAt || 0) -
+        new Date(a.registeredAt || 0)
     );
 
-    const directoryConsultants = consultants.filter((consultant) => {
-      const email = consultant.email?.trim().toLowerCase();
-      return !email || !allRegisteredEmails.has(email);
-    });
+  const registeredEmails = new Set(
+    registeredConsultants
+      .map((consultant) => consultant.email?.trim().toLowerCase())
+      .filter(Boolean)
+  );
 
-    // Avoid duplicate IDs in the rendered list.
+  const directoryConsultants = consultants.filter((consultant) => {
+    const email = consultant.email?.trim().toLowerCase();
+
+    return !email || !registeredEmails.has(email);
+  });
+
+  const seenIds = new Set();
+
+  const uniqueConsultants = [
+    ...activeNewMembers,
+    ...directoryConsultants,
+  ].filter((consultant) => {
+    const id = String(consultant.id);
+
+    if (seenIds.has(id)) return false;
+
+    seenIds.add(id);
+    return true;
+  });
+
+  return uniqueConsultants.slice(0, 30);
+}, [registeredConsultants]);
+
+  // Paid featured consultants
+  const paidFeaturedConsultants = useMemo(() => {
+    const activePaidMembers = registeredConsultants
+      .filter((consultant) =>
+        isActiveFeature(consultant.paidFeaturedUntil)
+      )
+      .map((consultant) => ({
+        ...consultant,
+        id: consultant.id,
+        name: consultant.name || consultant.fullName,
+        title:
+          consultant.title ||
+          consultant.professionalTitle,
+        skills:
+          consultant.skills ||
+          (typeof consultant.technicalSkills === "string"
+            ? consultant.technicalSkills.split(",").map((skill) => skill.trim())
+            : []),
+      }));
+
+    return activePaidMembers;
+  }, [registeredConsultants]);
+
+  // Keep demo featured consultants and active paid listings together.
+  const allFeaturedConsultants = useMemo(() => {
+    const combined = [
+      ...paidFeaturedConsultants,
+      ...featuredConsultants,
+    ];
+
     const seenIds = new Set();
-    const uniqueConsultants = [...activeNewMembers, ...directoryConsultants].filter(
-      (consultant) => {
-        const id = String(consultant.id);
-        if (seenIds.has(id)) return false;
-        seenIds.add(id);
-        return true;
-      }
-    );
 
-    return uniqueConsultants.slice(0, 30);
-  }, []);
+    return combined.filter((consultant) => {
+      const id = String(consultant.id);
 
-  // Search consultants using actual consultants.js data
+      if (seenIds.has(id)) return false;
+
+      seenIds.add(id);
+      return true;
+    });
+  }, [paidFeaturedConsultants]);
+
+  // Search consultants
   const filteredConsultants = useMemo(() => {
     const query = search.trim().toLowerCase();
     const place = location.trim().toLowerCase();
@@ -285,7 +365,6 @@ function Home() {
                 and expert technical guidance.
               </p>
 
-              {/* HOME PAGE SEARCH */}
               <form
                 className="hero-search"
                 onSubmit={(e) => e.preventDefault()}
@@ -319,7 +398,6 @@ function Home() {
                 </button>
               </form>
 
-              {/* LIVE SEARCH RESULTS */}
               {(search.trim() || location.trim()) && (
                 <div className="home-search-results">
                   <div className="home-search-results-heading">
@@ -514,7 +592,7 @@ function Home() {
           </div>
         </section>
 
-        {/* FEATURED CONSULTANTS */}
+        {/* PAID FEATURED CONSULTANTS */}
         <section className="showcase-section featured-section">
           <div className="section-container">
             <div className="showcase-heading">
@@ -525,7 +603,7 @@ function Home() {
                 </h2>
 
                 <p>
-                  Explore selected professionals and their technical expertise.
+                  Explore selected professionals and paid featured members.
                 </p>
               </div>
 
@@ -535,7 +613,7 @@ function Home() {
             </div>
 
             <div className="consultants-grid">
-              {featuredConsultants.map((consultant) => (
+              {allFeaturedConsultants.map((consultant) => (
                 <ConsultantCard
                   key={consultant.id}
                   consultant={consultant}

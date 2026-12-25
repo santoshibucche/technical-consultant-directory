@@ -369,16 +369,61 @@ function MembershipPlans() {
           </div>
         </section>
 
-        {accountType === "consultant" && (
-          <section className="membership-addon">
-            <h2>Homepage Featuring Add-on</h2>
-            <p>
-              Any consultant membership can purchase additional
-              homepage featuring for $50 per month.
-            </p>
-            <strong>$50 / month</strong>
-          </section>
-        )}
+       
+{accountType === "consultant" && (
+  <section className="membership-addon">
+    <div className="membership-addon-content">
+      <span className="membership-eyebrow">
+        OPTIONAL PROMOTION
+      </span>
+
+      <h2>Homepage Featured Listing</h2>
+
+      <p>
+        Get additional visibility by featuring your consultant
+        profile on the homepage. Available separately with
+        any consultant membership.
+      </p>
+
+      <div className="membership-addon-price">
+        <strong>$50</strong>
+        <span>/ 30 days</span>
+      </div>
+
+      <ul className="membership-features">
+        <li>
+          <Check size={17} />
+          <span>Appear in Featured Consultants section</span>
+        </li>
+        <li>
+          <Check size={17} />
+          <span>30 days of homepage visibility</span>
+        </li>
+        <li>
+          <Check size={17} />
+          <span>Automatic expiry after 30 days</span>
+        </li>
+        <li>
+          <Check size={17} />
+          <span>Independent of your membership plan</span>
+        </li>
+      </ul>
+
+      <Link
+        to="/auth"
+        className="membership-button primary-plan-button"
+      >
+        Get Started <ArrowRight size={17} />
+      </Link>
+
+      <p className="membership-addon-note">
+        Featured Listing is an optional add-on and does not
+        replace your existing membership.
+      </p>
+    </div>
+  </section>
+)}
+
 
         <section className="membership-comparison">
           <div className="membership-plans-heading">

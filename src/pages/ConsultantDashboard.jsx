@@ -11,10 +11,16 @@ import {
   Save,
   X,
   ExternalLink,
+  Star,
+  CalendarDays,
+  CreditCard,
 } from "lucide-react";
 
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+
+const FEATURE_PRICE = 50;
+const FEATURE_DURATION_DAYS = 30;
 
 const defaultProfile = {
   fullName: "Alex Morgan",
@@ -35,6 +41,7 @@ const defaultProfile = {
   linkedin: "",
   workingHours: "Monday-Friday, 9 AM-5 PM",
   timezone: "America/New_York",
+  paidFeaturedUntil: null,
 };
 
 function loadProfile() {
@@ -56,17 +63,25 @@ function loadProfile() {
         : data.programmingLanguages || "",
       spokenLanguages: Array.isArray(data.spokenLanguages)
         ? data.spokenLanguages.join(", ")
-        : data.programmingLanguages || "",
+        : data.spokenLanguages || "",
     };
   } catch {
     return defaultProfile;
   }
 }
 
+function getFeatureStatus(date) {
+  if (!date) return false;
+
+  return new Date(date).getTime() > Date.now();
+}
+
 function ConsultantDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
   const [isEditing, setIsEditing] = useState(false);
   const [profile, setProfile] = useState(loadProfile);
+
+  const paidFeatureActive = getFeatureStatus(profile.paidFeaturedUntil);
 
   const handleChange = (e) => {
     setProfile((prev) => ({
@@ -106,6 +121,83 @@ function ConsultantDashboard() {
       alert("Profile updated successfully!");
     } catch {
       alert("Unable to save your profile. Please try again.");
+    }
+  };
+
+  const handlePurchaseFeature = () => {
+    if (paidFeatureActive) {
+      alert("Your paid featured listing is already active.");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      "Demo Payment\n\nActivate your Featured Listing for $50/month (30 days)?\n\nThis is a simulated payment. No actual money will be charged."
+    );
+
+    if (!confirmed) return;
+
+    try {
+      const expiryDate = new Date();
+      expiryDate.setDate(
+        expiryDate.getDate() + FEATURE_DURATION_DAYS
+      );
+
+      const updatedProfile = {
+        ...profile,
+        paidFeaturedUntil: expiryDate.toISOString(),
+      };
+
+      // Save paid feature in consultant profile
+      localStorage.setItem(
+        "consultantProfile_1",
+        JSON.stringify(updatedProfile)
+      );
+
+      // Update homepage consultant listing
+      const savedConsultants = JSON.parse(
+        localStorage.getItem("homepageConsultants") || "[]"
+      );
+
+      const updatedConsultants = savedConsultants.map((consultant) => {
+  if (
+    consultant.email?.trim().toLowerCase() ===
+    profile.email?.trim().toLowerCase()
+  ) {
+    return {
+      ...consultant,
+      paidFeaturedUntil: expiryDate.toISOString(),
+    };
+  }
+
+  return consultant;
+});
+
+const consultantExists = updatedConsultants.some(
+  (consultant) =>
+    consultant.email?.trim().toLowerCase() ===
+    profile.email?.trim().toLowerCase()
+);
+
+if (!consultantExists) {
+  updatedConsultants.push({
+    ...updatedProfile,
+    id: updatedProfile.id || `consultant-${Date.now()}`,
+    paidFeaturedUntil: expiryDate.toISOString(),
+  });
+}
+
+      localStorage.setItem(
+        "homepageConsultants",
+        JSON.stringify(updatedConsultants)
+      );
+
+      setProfile(updatedProfile);
+
+      alert(
+        "Demo payment successful! Your Featured Listing is active for 30 days."
+      );
+    } catch {
+      alert("Unable to activate your featured listing. Please try again.");
     }
   };
 
@@ -179,6 +271,7 @@ function ConsultantDashboard() {
     { id: "overview", label: "Overview", icon: LayoutDashboard },
     { id: "profile", label: "My Profile", icon: UserRound },
     { id: "projects", label: "My Projects", icon: BriefcaseBusiness },
+    { id: "featured", label: "Featured Listing", icon: Star },
     { id: "settings", label: "Settings", icon: Settings },
   ];
 
@@ -415,9 +508,7 @@ function ConsultantDashboard() {
                         value={profile[name] || ""}
                         onChange={handleChange}
                         disabled={!isEditing}
-                        required={
-                          !["github", "linkedin"].includes(name)
-                        }
+                        required={!["github", "linkedin"].includes(name)}
                       />
                     </div>
                   ))}
@@ -459,6 +550,96 @@ function ConsultantDashboard() {
                 </Link>
               </div>
             </div>
+          )}
+
+          {activeTab === "featured" && (
+            <>
+              <div className="dashboard-title">
+                <div>
+                  <span className="auth-tag">PROMOTE YOUR PROFILE</span>
+                  <h1>Featured Listing</h1>
+                  <p>Get more visibility and reach potential clients.</p>
+                </div>
+              </div>
+
+              <div className="dashboard-content-card">
+                <div className="dashboard-card-heading">
+                  <div>
+                    <h2>
+                      <Star size={20} /> Featured Consultant Plan
+                    </h2>
+                    <p>
+                      Promote your professional profile on the homepage.
+                    </p>
+                  </div>
+
+                  {paidFeatureActive && (
+                    <span className="profile-complete-message">
+                      Active
+                    </span>
+                  )}
+                </div>
+
+                <div className="dashboard-stats">
+                  <div className="dashboard-stat-card">
+                    <span>Monthly Price</span>
+                    <h2>${FEATURE_PRICE}</h2>
+                    <p>One-time demo activation</p>
+                  </div>
+
+                  <div className="dashboard-stat-card">
+                    <span>Duration</span>
+                    <h2>30 Days</h2>
+                    <p>Per activation</p>
+                  </div>
+
+                  <div className="dashboard-stat-card">
+                    <span>Listing Status</span>
+                    <h2>{paidFeatureActive ? "Active" : "Inactive"}</h2>
+                    <p>Paid featured visibility</p>
+                  </div>
+                </div>
+
+                {paidFeatureActive ? (
+                  <div className="profile-complete-message">
+                    <h3>Your Featured Listing is Active!</h3>
+                    <p>
+                      Your profile is eligible for the homepage Featured
+                      Consultants section.
+                    </p>
+                    <p>
+                      <CalendarDays size={17} /> Expires on:{" "}
+                      {new Date(profile.paidFeaturedUntil).toLocaleDateString()}
+                    </p>
+                  </div>
+                ) : (
+                  <div>
+                    <h3>Upgrade your visibility</h3>
+
+                    <ul>
+                      <li>Appear in the Featured Consultants section.</li>
+                      <li>Increase your profile visibility.</li>
+                      <li>Reach more potential clients.</li>
+                      <li>Enjoy 30 days of featured listing.</li>
+                    </ul>
+
+                    <button
+                      className="dashboard-save-btn"
+                      onClick={handlePurchaseFeature}
+                    >
+                      <CreditCard size={18} />
+                      Activate Featured Listing — $50
+                    </button>
+                  </div>
+                )}
+
+                <p>
+                  <strong>Note:</strong> This is a frontend demo payment.
+                  No actual payment is collected. Real payment processing
+                  requires a payment gateway and backend verification.
+                </p>
+              </div>
+            </>
           )}
 
           {activeTab === "settings" && (
