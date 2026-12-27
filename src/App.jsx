@@ -20,6 +20,7 @@ const Consultants = lazy(() => import("./pages/Consultants"));
 const ConsultantProfile = lazy(() => import("./pages/ConsultantProfile"));
 const MembershipPlans = lazy(() => import("./pages/MembershipPlans"));
 const ContactUs = lazy(() => import("./pages/ContactUs"));
+const GetMatched = lazy(() => import("./pages/GetMatched"));
 
 function App() {
   return (
@@ -56,6 +57,9 @@ function App() {
         {/* Client Pages */}
         <Route path="/client-dashboard" element={<ClientDashboard />} />
 
+        {/* Get Matched */}
+        <Route path="/get-matched" element={<GetMatched />} />
+
         {/* Membership Pages */}
         <Route path="/membership" element={<MembershipPlans />} />
 
@@ -63,18 +67,21 @@ function App() {
           path="/membership-management"
           element={<MembershipManagement />}
         />
+
         <Route
-  path="/membership-testing"
-  element={<MembershipTesting />}
-/>
-<Route
-  path="/access-restriction-testing"
-  element={<AccessRestrictionTesting />}
-/>
-<Route
-  path="/upgrade-email-preview"
-  element={<UpgradeEmailPreview />}
-/>
+          path="/membership-testing"
+          element={<MembershipTesting />}
+        />
+
+        <Route
+          path="/access-restriction-testing"
+          element={<AccessRestrictionTesting />}
+        />
+
+        <Route
+          path="/upgrade-email-preview"
+          element={<UpgradeEmailPreview />}
+        />
 
         {/* Other Pages */}
         <Route path="/contact" element={<ContactUs />} />

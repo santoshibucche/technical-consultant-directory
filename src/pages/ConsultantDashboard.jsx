@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -14,13 +14,17 @@ import {
   Star,
   CalendarDays,
   CreditCard,
+  Users,
+  RefreshCw,
 } from "lucide-react";
 
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import API_BASE_URL from "../services/api";
 
 const FEATURE_PRICE = 50;
 const FEATURE_DURATION_DAYS = 30;
+const CONSULTANT_ID = 1;
 
 const defaultProfile = {
   fullName: "Alex Morgan",
@@ -72,7 +76,6 @@ function loadProfile() {
 
 function getFeatureStatus(date) {
   if (!date) return false;
-
   return new Date(date).getTime() > Date.now();
 }
 
@@ -81,7 +84,39 @@ function ConsultantDashboard() {
   const [isEditing, setIsEditing] = useState(false);
   const [profile, setProfile] = useState(loadProfile);
 
+  const [leads, setLeads] = useState([]);
+  const [leadsLoading, setLeadsLoading] = useState(false);
+  const [leadsError, setLeadsError] = useState("");
+
   const paidFeatureActive = getFeatureStatus(profile.paidFeaturedUntil);
+
+  useEffect(() => {
+    if (activeTab !== "leads") return;
+
+    const fetchLeads = async () => {
+      setLeadsLoading(true);
+      setLeadsError("");
+
+      try {
+        const response = await fetch(
+          `${API_BASE_URL}/consultants/${CONSULTANT_ID}/leads`
+        );
+
+        if (!response.ok) {
+          throw new Error("Unable to fetch leads. Please try again.");
+        }
+
+        const data = await response.json();
+        setLeads(Array.isArray(data) ? data : []);
+      } catch (error) {
+        setLeadsError(error.message);
+      } finally {
+        setLeadsLoading(false);
+      }
+    };
+
+    fetchLeads();
+  }, [activeTab]);
 
   const handleChange = (e) => {
     setProfile((prev) => ({
@@ -112,11 +147,7 @@ function ConsultantDashboard() {
     }
 
     try {
-      localStorage.setItem(
-        "consultantProfile_1",
-        JSON.stringify(profile)
-      );
-
+      localStorage.setItem("consultantProfile_1", JSON.stringify(profile));
       setIsEditing(false);
       alert("Profile updated successfully!");
     } catch {
@@ -138,53 +169,48 @@ function ConsultantDashboard() {
 
     try {
       const expiryDate = new Date();
-      expiryDate.setDate(
-        expiryDate.getDate() + FEATURE_DURATION_DAYS
-      );
+      expiryDate.setDate(expiryDate.getDate() + FEATURE_DURATION_DAYS);
 
       const updatedProfile = {
         ...profile,
         paidFeaturedUntil: expiryDate.toISOString(),
       };
 
-      // Save paid feature in consultant profile
       localStorage.setItem(
         "consultantProfile_1",
         JSON.stringify(updatedProfile)
       );
 
-      // Update homepage consultant listing
       const savedConsultants = JSON.parse(
         localStorage.getItem("homepageConsultants") || "[]"
       );
 
       const updatedConsultants = savedConsultants.map((consultant) => {
-  if (
-    consultant.email?.trim().toLowerCase() ===
-    profile.email?.trim().toLowerCase()
-  ) {
-    return {
-      ...consultant,
-      paidFeaturedUntil: expiryDate.toISOString(),
-    };
-  }
+        if (
+          consultant.email?.trim().toLowerCase() ===
+          profile.email?.trim().toLowerCase()
+        ) {
+          return {
+            ...consultant,
+            paidFeaturedUntil: expiryDate.toISOString(),
+          };
+        }
 
-  return consultant;
-});
+        return consultant;
+      });
 
-const consultantExists = updatedConsultants.some(
-  (consultant) =>
-    consultant.email?.trim().toLowerCase() ===
-    profile.email?.trim().toLowerCase()
-);
+      const consultantExists = updatedConsultants.some(
+        (consultant) =>
+          consultant.email?.trim().toLowerCase() ===
+          profile.email?.trim().toLowerCase()
+      );
 
-if (!consultantExists) {
-  updatedConsultants.push({
-    ...updatedProfile,
-    id: updatedProfile.id || `consultant-${Date.now()}`,
-    paidFeaturedUntil: expiryDate.toISOString(),
-  });
-}
+      if (!consultantExists) {
+        updatedConsultants.push({
+          ...updatedProfile,
+          id: updatedProfile.id || `consultant-${Date.now()}`,
+        });
+      }
 
       localStorage.setItem(
         "homepageConsultants",
@@ -238,7 +264,6 @@ if (!consultantExists) {
   };
 
   const completedFields = profileFields.filter(isFieldComplete).length;
-
   const completion = Math.round(
     (completedFields / profileFields.length) * 100
   );
@@ -270,6 +295,7 @@ if (!consultantExists) {
   const menuItems = [
     { id: "overview", label: "Overview", icon: LayoutDashboard },
     { id: "profile", label: "My Profile", icon: UserRound },
+    { id: "leads", label: "My Leads", icon: Users },
     { id: "projects", label: "My Projects", icon: BriefcaseBusiness },
     { id: "featured", label: "Featured Listing", icon: Star },
     { id: "settings", label: "Settings", icon: Settings },
@@ -285,7 +311,6 @@ if (!consultantExists) {
             <div className="dashboard-avatar">
               {profile.fullName.charAt(0).toUpperCase()}
             </div>
-
             <div>
               <h3>{profile.fullName}</h3>
               <p>Consultant Account</p>
@@ -360,9 +385,7 @@ if (!consultantExists) {
                 <div className="dashboard-card-heading">
                   <div>
                     <h2>Profile Completion</h2>
-                    <p>
-                      Keep your profile updated to help clients find you.
-                    </p>
+                    <p>Keep your profile updated to help clients find you.</p>
                   </div>
                   <strong>{completion}%</strong>
                 </div>
@@ -391,10 +414,8 @@ if (!consultantExists) {
                   ) : (
                     <>
                       <p>
-                        You still have {missingFields.length} fields to
-                        complete.
+                        You still have {missingFields.length} fields to complete.
                       </p>
-
                       <ul>
                         {missingFields.map((field) => (
                           <li key={field}>{fieldLabels[field]}</li>
@@ -407,40 +428,21 @@ if (!consultantExists) {
 
               <div className="dashboard-content-card">
                 <h2>Professional Information</h2>
-
                 <div className="dashboard-info">
-                  <p>
-                    <strong>Professional Title:</strong>{" "}
-                    {profile.professionalTitle}
-                  </p>
-                  <p>
-                    <strong>Email:</strong> {profile.email}
-                  </p>
-                  <p>
-                    <strong>Location:</strong> {profile.location}
-                  </p>
-                  <p>
-                    <strong>Skills:</strong> {profile.technicalSkills}
-                  </p>
-                  <p>
-                    <strong>Languages:</strong> {profile.spokenLanguages}
-                  </p>
-                  <p>
-                    <strong>Budget Range:</strong> {profile.budgetRange}
-                  </p>
-                  <p>
-                    <strong>30-Minute Session:</strong> ${profile.sessionFee30}
-                  </p>
-                  <p>
-                    <strong>60-Minute Session:</strong> ${profile.sessionFee60}
-                  </p>
+                  <p><strong>Professional Title:</strong> {profile.professionalTitle}</p>
+                  <p><strong>Email:</strong> {profile.email}</p>
+                  <p><strong>Location:</strong> {profile.location}</p>
+                  <p><strong>Skills:</strong> {profile.technicalSkills}</p>
+                  <p><strong>Languages:</strong> {profile.spokenLanguages}</p>
+                  <p><strong>Budget Range:</strong> {profile.budgetRange}</p>
+                  <p><strong>30-Minute Session:</strong> ${profile.sessionFee30}</p>
+                  <p><strong>60-Minute Session:</strong> ${profile.sessionFee60}</p>
                 </div>
               </div>
 
               <div className="dashboard-content-card">
                 <h2>Technical Expertise</h2>
                 <p>Select categories that match your professional skills.</p>
-
                 <Link to="/categories" className="dashboard-edit-btn">
                   Manage Categories
                 </Link>
@@ -535,17 +537,114 @@ if (!consultantExists) {
             </>
           )}
 
+          {activeTab === "leads" && (
+            <>
+              <div className="dashboard-title">
+                <div>
+                  <span className="auth-tag">LEAD MANAGEMENT</span>
+                  <h1>My Leads</h1>
+                  <p>View project requests matched with your expertise.</p>
+                </div>
+
+                <button
+                  className="dashboard-edit-btn"
+                  onClick={() => setActiveTab("overview")}
+                >
+                  <LayoutDashboard size={17} /> Overview
+                </button>
+              </div>
+
+              {leadsLoading && (
+                <div className="dashboard-content-card">
+                  <p>Loading your leads...</p>
+                </div>
+              )}
+
+              {leadsError && (
+                <div className="dashboard-content-card">
+                  <p role="alert">{leadsError}</p>
+                  <button
+                    className="dashboard-edit-btn"
+                    onClick={() => setActiveTab("overview")}
+                  >
+                    <RefreshCw size={16} /> Go back and reopen My Leads
+                  </button>
+                </div>
+              )}
+
+              {!leadsLoading && !leadsError && (
+                <>
+                  <div className="dashboard-stats">
+                    <div className="dashboard-stat-card">
+                      <span>Total Matched Leads</span>
+                      <h2>{leads.length}</h2>
+                      <p>Requests assigned to you</p>
+                    </div>
+                    <div className="dashboard-stat-card">
+                      <span>New Leads</span>
+                      <h2>{leads.filter((lead) => lead.status === "NEW").length}</h2>
+                      <p>Awaiting your review</p>
+                    </div>
+                    <div className="dashboard-stat-card">
+                      <span>Unlocked Leads</span>
+                      <h2>{leads.filter((lead) => lead.unlocked).length}</h2>
+                      <p>Contact access available</p>
+                    </div>
+                  </div>
+
+                  {leads.length === 0 ? (
+                    <div className="dashboard-content-card">
+                      <h2>No Leads Yet</h2>
+                      <p>
+                        You don't have any matched project requests yet.
+                        New opportunities will appear here.
+                      </p>
+                    </div>
+                  ) : (
+                    leads.map((lead) => (
+                      <div
+                        className="dashboard-content-card"
+                        key={lead.assignmentId}
+                      >
+                        <div className="dashboard-card-heading">
+                          <div>
+                            <h2>{lead.requiredSkill || "Project Request"}</h2>
+                            <p>{lead.category || "Technical Consulting"}</p>
+                          </div>
+                          <strong>{lead.status || "NEW"}</strong>
+                        </div>
+
+                        <div className="dashboard-info">
+                          <p><strong>Location:</strong> {lead.location || "Not specified"}</p>
+                          <p>
+                            <strong>Budget:</strong>{" "}
+                            {lead.minBudget ?? "N/A"} - {lead.maxBudget ?? "N/A"}
+                          </p>
+                          <p><strong>Access Type:</strong> {lead.accessType || "N/A"}</p>
+                          <p>
+                            <strong>Contact Access:</strong>{" "}
+                            {lead.unlocked ? "Unlocked" : "Locked"}
+                          </p>
+                          <p>
+                            <strong>Project Description:</strong>{" "}
+                            {lead.projectDescription || "No description provided"}
+                          </p>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </>
+              )}
+            </>
+          )}
+
           {activeTab === "projects" && (
             <div className="dashboard-title">
               <div>
                 <span className="auth-tag">PROJECT MANAGEMENT</span>
                 <h1>My Projects</h1>
                 <p>Manage your professional portfolio.</p>
-
-                <Link
-                  to="/consultant-portfolio"
-                  className="dashboard-edit-btn"
-                >
+                <Link to="/consultant-portfolio" className="dashboard-edit-btn">
                   Manage Portfolio
                 </Link>
               </div>
@@ -565,18 +664,12 @@ if (!consultantExists) {
               <div className="dashboard-content-card">
                 <div className="dashboard-card-heading">
                   <div>
-                    <h2>
-                      <Star size={20} /> Featured Consultant Plan
-                    </h2>
-                    <p>
-                      Promote your professional profile on the homepage.
-                    </p>
+                    <h2><Star size={20} /> Featured Consultant Plan</h2>
+                    <p>Promote your professional profile on the homepage.</p>
                   </div>
 
                   {paidFeatureActive && (
-                    <span className="profile-complete-message">
-                      Active
-                    </span>
+                    <span className="profile-complete-message">Active</span>
                   )}
                 </div>
 
@@ -586,13 +679,11 @@ if (!consultantExists) {
                     <h2>${FEATURE_PRICE}</h2>
                     <p>One-time demo activation</p>
                   </div>
-
                   <div className="dashboard-stat-card">
                     <span>Duration</span>
                     <h2>30 Days</h2>
                     <p>Per activation</p>
                   </div>
-
                   <div className="dashboard-stat-card">
                     <span>Listing Status</span>
                     <h2>{paidFeatureActive ? "Active" : "Inactive"}</h2>
@@ -615,7 +706,6 @@ if (!consultantExists) {
                 ) : (
                   <div>
                     <h3>Upgrade your visibility</h3>
-
                     <ul>
                       <li>Appear in the Featured Consultants section.</li>
                       <li>Increase your profile visibility.</li>
