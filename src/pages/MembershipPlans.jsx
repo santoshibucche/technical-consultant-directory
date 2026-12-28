@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Check,
   X,
@@ -17,6 +17,8 @@ import {
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import "./MembershipPlans.css";
+
+const API_URL = "http://localhost:8080/api/payments";
 
 const consultantPlans = [
   {
@@ -61,10 +63,7 @@ const consultantPlans = [
       "$5 per client lead",
       "Paid membership benefits",
     ],
-    unavailable: [
-      "Direct messaging",
-      "Unlimited lead access",
-    ],
+    unavailable: ["Direct messaging", "Unlimited lead access"],
     popular: false,
   },
   {
@@ -121,7 +120,7 @@ const clientPlans = [
     name: "Client Free",
     badge: "Client",
     price: 0,
-    yearlyPrice: null,
+    yearlyPrice: 0,
     description: "Start discovering professional consultants.",
     icon: BriefcaseBusiness,
     features: [
@@ -140,7 +139,7 @@ const clientPlans = [
     name: "Client Verified",
     badge: "Verified Client",
     price: 9,
-    yearlyPrice: null,
+    yearlyPrice: 90,
     description: "Get started with a verified client account.",
     icon: ShieldCheck,
     features: [
@@ -148,9 +147,7 @@ const clientPlans = [
       "Verified Client membership badge",
       "Paid client membership",
     ],
-    unavailable: [
-      "Enterprise support",
-    ],
+    unavailable: ["Enterprise support"],
     popular: false,
   },
   {
@@ -158,7 +155,7 @@ const clientPlans = [
     name: "Client Business",
     badge: "Business Client",
     price: 29,
-    yearlyPrice: null,
+    yearlyPrice: 290,
     description: "Support your growing business needs.",
     icon: Zap,
     features: [
@@ -166,9 +163,7 @@ const clientPlans = [
       "Business Client membership badge",
       "Business membership level",
     ],
-    unavailable: [
-      "Enterprise support",
-    ],
+    unavailable: ["Enterprise support"],
     popular: true,
   },
   {
@@ -176,7 +171,7 @@ const clientPlans = [
     name: "Client Enterprise",
     badge: "Enterprise Client",
     price: 79,
-    yearlyPrice: null,
+    yearlyPrice: 790,
     description: "For businesses requiring enterprise-level access.",
     icon: Building2,
     features: [
@@ -190,8 +185,12 @@ const clientPlans = [
 ];
 
 function MembershipPlans() {
+  const navigate = useNavigate();
+
   const [accountType, setAccountType] = useState("consultant");
   const [billing, setBilling] = useState("monthly");
+  const [loadingPlan, setLoadingPlan] = useState("");
+  const [error, setError] = useState("");
 
   const plans =
     accountType === "consultant"
@@ -199,15 +198,136 @@ function MembershipPlans() {
       : clientPlans;
 
   const formatPrice = (plan) => {
-    if (billing === "yearly") {
-      if (plan.yearlyPrice === null) return "Contact Us";
-      return plan.yearlyPrice === 0 ? "Free" : `$${plan.yearlyPrice}`;
-    }
+    const price =
+      billing === "yearly" ? plan.yearlyPrice : plan.price;
 
-    return plan.price === 0 ? "Free" : `$${plan.price}`;
+    return price === 0 ? "Free" : `$${price}`;
   };
 
   const period = billing === "yearly" ? "/ year" : "/ month";
+
+  const getCurrentUser = () => {
+    try {
+      return JSON.parse(
+        localStorage.getItem("techconnectCurrentUser") || "null"
+      );
+    } catch {
+      return null;
+    }
+  };
+
+  const handlePlanCheckout = async (plan) => {
+    setError("");
+
+    const currentUser = getCurrentUser();
+
+    if (!currentUser) {
+      navigate("/auth");
+      return;
+    }
+
+    if (currentUser.role?.toLowerCase() !== accountType) {
+      alert(
+        `Please login with a ${accountType} account to purchase this plan.`
+      );
+      return;
+    }
+
+    if (plan.price === 0) {
+      alert("This is a free plan. No payment is required.");
+      navigate(
+        accountType === "consultant"
+          ? "/consultant-dashboard"
+          : "/client-dashboard"
+      );
+      return;
+    }
+
+    setLoadingPlan(plan.id);
+
+    try {
+      const response = await fetch(`${API_URL}/checkout`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          memberId: currentUser.id,
+          memberType: accountType.toUpperCase(),
+          planId: plan.id,
+          billingCycle: billing,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || data.error || "Unable to create checkout session."
+        );
+      }
+
+      if (!data.checkoutUrl) {
+        throw new Error("Checkout URL was not returned by the server.");
+      }
+
+      window.location.assign(data.checkoutUrl);
+    } catch (err) {
+      setError(err.message || "Payment could not be started.");
+      setLoadingPlan("");
+    }
+  };
+
+  const handleFeaturingCheckout = async () => {
+    setError("");
+
+    const currentUser = getCurrentUser();
+
+    if (!currentUser) {
+      navigate("/auth");
+      return;
+    }
+
+    if (currentUser.role?.toLowerCase() !== "consultant") {
+      alert("Please login with a consultant account.");
+      return;
+    }
+
+    setLoadingPlan("featuring");
+
+    try {
+      const response = await fetch(
+        `${API_URL}/homepage-featuring-checkout`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            consultantId: currentUser.id,
+            billingCycle: billing,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || data.error || "Unable to start featuring checkout."
+        );
+      }
+
+      if (!data.checkoutUrl) {
+        throw new Error("Checkout URL was not returned by the server.");
+      }
+
+      window.location.href = data.checkoutUrl;
+    } catch (err) {
+      setError(err.message || "Featuring payment could not be started.");
+      setLoadingPlan("");
+    }
+  };
 
   return (
     <>
@@ -231,19 +351,21 @@ function MembershipPlans() {
 
           <div className="membership-switch">
             <button
-              className={
-                accountType === "consultant" ? "selected" : ""
-              }
-              onClick={() => setAccountType("consultant")}
+              className={accountType === "consultant" ? "selected" : ""}
+              onClick={() => {
+                setAccountType("consultant");
+                setError("");
+              }}
             >
               For Consultants
             </button>
 
             <button
-              className={
-                accountType === "client" ? "selected" : ""
-              }
-              onClick={() => setAccountType("client")}
+              className={accountType === "client" ? "selected" : ""}
+              onClick={() => {
+                setAccountType("client");
+                setError("");
+              }}
             >
               For Clients
             </button>
@@ -267,6 +389,12 @@ function MembershipPlans() {
           </div>
         </section>
 
+        {error && (
+          <div role="alert" className="membership-error">
+            {error}
+          </div>
+        )}
+
         <section className="membership-plans-section">
           <div className="membership-plans-heading">
             <h2>
@@ -285,6 +413,7 @@ function MembershipPlans() {
           <div className="membership-grid">
             {plans.map((plan) => {
               const Icon = plan.icon;
+              const priceText = formatPrice(plan);
 
               return (
                 <article
@@ -304,7 +433,9 @@ function MembershipPlans() {
                     <Icon size={23} />
                   </div>
 
-                  <div className={`membership-badge membership-badge-${plan.id}`}>
+                  <div
+                    className={`membership-badge membership-badge-${plan.id}`}
+                  >
                     {plan.badge}
                   </div>
 
@@ -315,12 +446,11 @@ function MembershipPlans() {
                   </p>
 
                   <div className="membership-price">
-                    <strong>{formatPrice(plan)}</strong>
+                    <strong>{priceText}</strong>
 
-                    {formatPrice(plan) !== "Free" &&
-                      formatPrice(plan) !== "Contact Us" && (
-                        <small>{period}</small>
-                      )}
+                    {priceText !== "Free" && (
+                      <small>{period}</small>
+                    )}
                   </div>
 
                   {plan.projects && (
@@ -329,20 +459,21 @@ function MembershipPlans() {
                     </p>
                   )}
 
-                  {formatPrice(plan) === "Contact Us" && (
-                    <p className="membership-project-rule">
-                      Annual pricing to be confirmed
-                    </p>
-                  )}
-
-                  <Link
-                    to="/auth"
+                  <button
+                    type="button"
                     className={`membership-button ${
                       plan.popular ? "primary-plan-button" : ""
                     }`}
+                    onClick={() => handlePlanCheckout(plan)}
+                    disabled={loadingPlan !== ""}
                   >
-                    Get Started <ArrowRight size={17} />
-                  </Link>
+                    {loadingPlan === plan.id
+                      ? "Redirecting..."
+                      : "Get Started"}
+                    {loadingPlan !== plan.id && (
+                      <ArrowRight size={17} />
+                    )}
+                  </button>
 
                   <div className="membership-divider" />
 
@@ -369,61 +500,66 @@ function MembershipPlans() {
           </div>
         </section>
 
-       
-{accountType === "consultant" && (
-  <section className="membership-addon">
-    <div className="membership-addon-content">
-      <span className="membership-eyebrow">
-        OPTIONAL PROMOTION
-      </span>
+        {accountType === "consultant" && (
+          <section className="membership-addon">
+            <div className="membership-addon-content">
+              <span className="membership-eyebrow">
+                OPTIONAL PROMOTION
+              </span>
 
-      <h2>Homepage Featured Listing</h2>
+              <h2>Homepage Featured Listing</h2>
 
-      <p>
-        Get additional visibility by featuring your consultant
-        profile on the homepage. Available separately with
-        any consultant membership.
-      </p>
+              <p>
+                Get additional visibility by featuring your consultant
+                profile on the homepage. Available separately with
+                any consultant membership.
+              </p>
 
-      <div className="membership-addon-price">
-        <strong>$50</strong>
-        <span>/ 30 days</span>
-      </div>
+              <div className="membership-addon-price">
+                <strong>$50</strong>
+                <span>{billing === "yearly" ? "/ year" : "/ month"}</span>
+              </div>
 
-      <ul className="membership-features">
-        <li>
-          <Check size={17} />
-          <span>Appear in Featured Consultants section</span>
-        </li>
-        <li>
-          <Check size={17} />
-          <span>30 days of homepage visibility</span>
-        </li>
-        <li>
-          <Check size={17} />
-          <span>Automatic expiry after 30 days</span>
-        </li>
-        <li>
-          <Check size={17} />
-          <span>Independent of your membership plan</span>
-        </li>
-      </ul>
+              <ul className="membership-features">
+                <li>
+                  <Check size={17} />
+                  <span>Appear in Featured Consultants section</span>
+                </li>
+                <li>
+                  <Check size={17} />
+                  <span>Homepage visibility</span>
+                </li>
+                <li>
+                  <Check size={17} />
+                  <span>Automatic expiry after subscription period</span>
+                </li>
+                <li>
+                  <Check size={17} />
+                  <span>Independent of your membership plan</span>
+                </li>
+              </ul>
 
-      <Link
-        to="/auth"
-        className="membership-button primary-plan-button"
-      >
-        Get Started <ArrowRight size={17} />
-      </Link>
+              <button
+                type="button"
+                className="membership-button primary-plan-button"
+                onClick={handleFeaturingCheckout}
+                disabled={loadingPlan !== ""}
+              >
+                {loadingPlan === "featuring"
+                  ? "Redirecting..."
+                  : "Get Featured"}
+                {loadingPlan !== "featuring" && (
+                  <ArrowRight size={17} />
+                )}
+              </button>
 
-      <p className="membership-addon-note">
-        Featured Listing is an optional add-on and does not
-        replace your existing membership.
-      </p>
-    </div>
-  </section>
-)}
-
+              <p className="membership-addon-note">
+                Featured Listing is an optional add-on and does not
+                replace your existing membership.
+              </p>
+            </div>
+          </section>
+        )}
 
         <section className="membership-comparison">
           <div className="membership-plans-heading">
@@ -454,7 +590,9 @@ function MembershipPlans() {
                     <td>{plan.name}</td>
                     <td>{formatPrice(plan)}</td>
                     <td>
-                      <span className={`membership-badge membership-badge-${plan.id}`}>
+                      <span
+                        className={`membership-badge membership-badge-${plan.id}`}
+                      >
                         {plan.badge}
                       </span>
                     </td>

@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -89,6 +88,14 @@ function ConsultantDashboard() {
   const [leadsError, setLeadsError] = useState("");
 
   const paidFeatureActive = getFeatureStatus(profile.paidFeaturedUntil);
+
+  // Consultant ID 1 was downgraded to Standard in the database for this test.
+  // Keep this display in sync with the actual membership returned by the backend
+  // when a membership API is connected.
+  const membership = "Standard";
+  const leadAccessPrice =
+    membership === "Exclusive" ? 0 :
+    membership === "Standard" ? 25 : 5;
 
   useEffect(() => {
     if (activeTab !== "leads") return;
@@ -552,6 +559,25 @@ function ConsultantDashboard() {
                 >
                   <LayoutDashboard size={17} /> Overview
                 </button>
+              </div>
+
+              <div className="dashboard-content-card">
+                <h2>Membership & Lead Pricing</h2>
+                <div className="dashboard-info">
+                  <p><strong>Current Membership:</strong> {membership}</p>
+                  <p>
+                    <strong>Lead Access Charge:</strong>{" "}
+                    {leadAccessPrice === 0
+                      ? "Free — Unlimited Leads"
+                      : `$${leadAccessPrice} per lead`}
+                  </p>
+                  <p>
+                    <strong>Contact Access:</strong>{" "}
+                    {membership === "Exclusive"
+                      ? "Included with membership"
+                      : "Pay per lead to unlock"}
+                  </p>
+                </div>
               </div>
 
               {leadsLoading && (
