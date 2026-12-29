@@ -1,11 +1,15 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowLeft } from "lucide-react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import API_BASE_URL from "../services/api";
 
-const PROFILE_KEY = "consultantProfile_1";
+const currentUser = JSON.parse(
+  localStorage.getItem("techconnectCurrentUser") || "{}"
+);
+
+const PROFILE_KEY = `consultantProfile_${currentUser.consultantId || 1}`;
 
 const initialFormData = {
   fullName: "",
@@ -100,7 +104,7 @@ function ConsultantOnboarding() {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const newErrors = {};
@@ -164,15 +168,58 @@ function ConsultantOnboarding() {
         sessionFee60: Number(formData.sessionFee60),
       };
 
-      localStorage.setItem(
-        PROFILE_KEY,
-        JSON.stringify(updatedProfile)
+      // Resolve the real consultant ID from the backend using the account email.
+      const email = (currentUser.email || formData.email).trim().toLowerCase();
+
+      if (!email) {
+        alert("Please log in with your consultant account first.");
+        return;
+      }
+
+      const response = await fetch(
+        `${API_BASE_URL}/consultants/by-email?email=${encodeURIComponent(email)}`
       );
 
-      alert("Consultant profile saved successfully!");
+      if (!response.ok) {
+        throw new Error(
+          response.status === 404
+            ? "This email is not registered in the consultant database."
+            : "Unable to find your consultant account."
+        );
+      }
+
+      const consultant = await response.json();
+      const consultantId = consultant.id;
+
+      if (!consultantId) {
+        throw new Error("Backend did not return a consultant ID.");
+      }
+
+      const profileKey = `consultantProfile_${consultantId}`;
+
+      localStorage.setItem(profileKey, JSON.stringify({
+        ...updatedProfile,
+        id: consultantId,
+        email,
+      }));
+
+      const updatedCurrentUser = {
+        ...currentUser,
+        email,
+        consultantId,
+        backendId: consultantId,
+      };
+
+      localStorage.setItem(
+        "techconnectCurrentUser",
+        JSON.stringify(updatedCurrentUser)
+      );
+
+      alert(`Consultant profile saved successfully! Consultant ID: ${consultantId}`);
       navigate("/consultant-dashboard");
-    } catch {
-      alert("Unable to save your profile. Please try again.");
+    } catch (error) {
+      console.error("Consultant onboarding error:", error);
+      alert(error.message || "Unable to save your profile. Please try again.");
     }
   };
 

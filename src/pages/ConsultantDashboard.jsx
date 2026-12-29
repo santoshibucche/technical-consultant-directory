@@ -23,7 +23,13 @@ import API_BASE_URL from "../services/api";
 
 const FEATURE_PRICE = 50;
 const FEATURE_DURATION_DAYS = 30;
-const CONSULTANT_ID = 1;
+const getCurrentUser = () => {
+  try {
+    return JSON.parse(localStorage.getItem("techconnectCurrentUser") || "{}");
+  } catch {
+    return {};
+  }
+};
 
 const defaultProfile = {
   fullName: "Alex Morgan",
@@ -47,9 +53,9 @@ const defaultProfile = {
   paidFeaturedUntil: null,
 };
 
-function loadProfile() {
+function loadProfile(consultantId = 1) {
   try {
-    const savedProfile = localStorage.getItem("consultantProfile_1");
+    const savedProfile = localStorage.getItem(`consultantProfile_${consultantId}`);
 
     if (!savedProfile) return defaultProfile;
 
@@ -82,6 +88,8 @@ function ConsultantDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
   const [isEditing, setIsEditing] = useState(false);
   const [profile, setProfile] = useState(loadProfile);
+  const [consultantId, setConsultantId] = useState(null);
+  const [consultantLoading, setConsultantLoading] = useState(true);
 
   const [leads, setLeads] = useState([]);
   const [leadsLoading, setLeadsLoading] = useState(false);
@@ -97,8 +105,49 @@ function ConsultantDashboard() {
     membership === "Exclusive" ? 0 :
     membership === "Standard" ? 25 : 5;
 
+  // Resolve the real database consultant ID using the logged-in account email.
   useEffect(() => {
-    if (activeTab !== "leads") return;
+    const currentUser = getCurrentUser();
+
+    const fetchConsultant = async () => {
+      if (!currentUser.email) {
+        setConsultantLoading(false);
+        setLeadsError("Please log in with your consultant account again.");
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          `${API_BASE_URL}/consultants/by-email?email=${encodeURIComponent(currentUser.email)}`
+        );
+
+        if (!response.ok) {
+          throw new Error("This login email is not linked to a database consultant.");
+        }
+
+        const consultant = await response.json();
+        if (!consultant.id) {
+          throw new Error("Consultant database ID was not returned.");
+        }
+
+        setConsultantId(consultant.id);
+        localStorage.setItem(
+          "techconnectCurrentUser",
+          JSON.stringify({ ...currentUser, consultantId: consultant.id })
+        );
+        setProfile(loadProfile(consultant.id));
+      } catch (error) {
+        setLeadsError(error.message || "Unable to identify consultant.");
+      } finally {
+        setConsultantLoading(false);
+      }
+    };
+
+    fetchConsultant();
+  }, []);
+
+  useEffect(() => {
+    if (activeTab !== "leads" || !consultantId) return;
 
     const fetchLeads = async () => {
       setLeadsLoading(true);
@@ -106,7 +155,7 @@ function ConsultantDashboard() {
 
       try {
         const response = await fetch(
-          `${API_BASE_URL}/consultants/${CONSULTANT_ID}/leads`
+          `${API_BASE_URL}/consultants/${consultantId}/leads`
         );
 
         if (!response.ok) {
@@ -123,7 +172,31 @@ function ConsultantDashboard() {
     };
 
     fetchLeads();
-  }, [activeTab]);
+  }, [activeTab, consultantId]);
+
+  const handleLeadCheckout = async (assignmentId) => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/payments/lead-checkout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ assignmentId }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to start lead payment.");
+      }
+
+      if (!data.checkoutUrl) {
+        throw new Error("Checkout URL was not returned by the server.");
+      }
+
+      window.location.assign(data.checkoutUrl);
+    } catch (error) {
+      alert(error.message || "Lead payment failed. Please try again.");
+    }
+  };
 
   const handleChange = (e) => {
     setProfile((prev) => ({
@@ -154,7 +227,7 @@ function ConsultantDashboard() {
     }
 
     try {
-      localStorage.setItem("consultantProfile_1", JSON.stringify(profile));
+      localStorage.setItem(`consultantProfile_${consultantId || 1}`, JSON.stringify(profile));
       setIsEditing(false);
       alert("Profile updated successfully!");
     } catch {
@@ -184,7 +257,7 @@ function ConsultantDashboard() {
       };
 
       localStorage.setItem(
-        "consultantProfile_1",
+        `consultantProfile_${consultantId || 1}`,
         JSON.stringify(updatedProfile)
       );
 
@@ -580,6 +653,12 @@ function ConsultantDashboard() {
                 </div>
               </div>
 
+              {consultantLoading && (
+                <div className="dashboard-content-card">
+                  <p>Connecting your consultant account...</p>
+                </div>
+              )}
+
               {leadsLoading && (
                 <div className="dashboard-content-card">
                   <p>Loading your leads...</p>
@@ -656,6 +735,18 @@ function ConsultantDashboard() {
                             {lead.projectDescription || "No description provided"}
                           </p>
                         </div>
+
+                        {!lead.unlocked &&
+                          lead.status !== "REFUNDED" &&
+                          String(lead.accessType).toUpperCase() === "PAID" &&
+                          membership !== "Exclusive" && (
+                            <button
+                              className="dashboard-save-btn"
+                              onClick={() => handleLeadCheckout(lead.assignmentId)}
+                            >
+                              <CreditCard size={18} /> Pay ${lead.accessPrice ?? leadAccessPrice} to Unlock
+                            </button>
+                          )}
                       </div>
                     ))
                   )}
